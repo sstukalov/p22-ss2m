@@ -9,19 +9,15 @@
 
 #include <constrinput.h>
 #include <uart_rs485_v2.h>
+#include <tx_interface.h>
 #include "hal.h"
-#include "debug.h"  
 #include "config/defines.h"
 #include "config/hal_io_defines.h"
+#include "protocol.h"  
+#include "debug.h"  
 
 
-// константы для настройки дробного делителя UART
-
-// значения 12/1 - для FPCLK кратных 1.000МГц; FPCLK>=10MHz
-//#define UART_MULVAL				12
-//#define UART_DIVADDVAL		 1
-
-// FPCLK кратная 115200
+// UART fractional divider:  FPCLK = 115200 * N
 #define UART_MULVAL				 0
 #define UART_DIVADDVAL		 0
 
@@ -166,7 +162,6 @@ void setUART_Baud(uint16_t num, uint32_t baud)
 	enable();
 }
 
-
 //
 uint16_t writeUART0(uint8_t* data, uint16_t size) { return UART0.write(data, size); }
 uint16_t writeUART1(uint8_t* data, uint16_t size) { return UART1.write(data, size); }
@@ -191,8 +186,9 @@ static inline void processRxData(TBuffer* buffer, uint16_t limit, uint16_t id)
 		}
 	}
 	
-//	if(n)
+	if(n)
 //    Protocol::processInputData(buffer, n, id);             
+    Protocol::processInputData(buffer, n);
 }
 
 //
@@ -201,14 +197,60 @@ void processUARTs(void)
 	// UART0 -> conio
 	while(uart0RxBuffer.dataSize())	cprocbyte(uart0RxBuffer.read());
 
-	processRxData(&uart1RxBuffer, UART1_RX_BUFFER_SIZE, 1);
+	processRxData(&uart1RxBuffer, UART1_RX_BUFFER_SIZE, LINK_ID_RS485);
 #ifdef UART2_AS_RS485
-	processRxData(&UART2RxBuffer, UART2_RX_BUFFER_SIZE, 3);
+	processRxData(&UART2RxBuffer, UART2_RX_BUFFER_SIZE, LINK_ID_RS485_2);
 #endif
 
 	// эхо
-	if(uart1RxBuffer.dataSize()) { uint8_t b = uart1RxBuffer.read(); writeUART1(&b, 1); }  
+//	if(uart1RxBuffer.dataSize()) { uint8_t b = uart1RxBuffer.read(); writeUART1(&b, 1); }  
 //	if(UART2RxBuffer.dataSize()) { uint8_t b = UART2RxBuffer.read(); writeUART2(&b, 1); }  
 }        
 
 };    // namespace
+
+
+//*****************************************************************************
+//                              TxInterface
+//*****************************************************************************
+
+// Интерфейс передачи в канал связи. Используется в модуле обработки протокола.
+
+// Передача данных из buffer в канал связи
+// size     	кол-во байт для передачи
+// forceTx  	немедленная передача 
+// Возвращает кол-во переданных байт
+uint16_t TxInterface::write(uint16_t id, uint8_t *buffer, uint16_t size, bool forceTx)
+{
+	switch(id)
+	{
+		default: return 0;
+		case LINK_ID_RS232:	return HAL::writeUART0(buffer, size);
+		case LINK_ID_HI_IO:
+		case LINK_ID_RS485:	return HAL::writeUART1(buffer, size);
+	}
+}
+
+// Возвращает кол-во свободных байт в выходном буфере
+uint16_t TxInterface::getFree(uint16_t id)
+{
+	switch(id)
+	{
+		default: return 0;
+		case LINK_ID_RS232:	return HAL::UART0.free();
+		case LINK_ID_HI_IO:
+		case LINK_ID_RS485:	return HAL::UART1.free();
+	}
+}
+
+// Сброс выходного буфера
+void TxInterface::reset(uint16_t id)
+{
+	switch(id)
+	{
+		default: break;
+		case LINK_ID_RS232:	return HAL::UART0.flush();
+		case LINK_ID_HI_IO:
+		case LINK_ID_RS485:	return HAL::UART1.flush();
+	}
+}

@@ -7,11 +7,11 @@
 #include "hal.h"
 #include "tparameters.h"
 #include "setup.h"  
+#include "protocol.h"  
 #include "periphery/eeprom1.h"
 	
-void loadFromNVMemory(void);
+void loadSetup(void);
 
-//*****************************************************************************
 //
 void TTaskInit::activate(void)
 {
@@ -43,18 +43,17 @@ void TTaskInit::process(void)
 		default: 
 		case 0:
 			initParameters();             
-			// загрузка настроек из EEPROM
-			loadFromNVMemory();
+			loadSetup();
+			
 			puts("S/N:"); putd(Setup1.serialNumber); puts("  address:"); putd(Setup1.address); putc('\n');
-
-  		// включить питание SD card
-//  		HAL::setSD_CardPwr(true);       
-
-  		// установить тактовую частоту АЦП
-  		Parameters.write(22, Setup3.v[4]); 
-
+  		
+			Parameters.write(22, Setup3.v[4]); 		// установить тактовую частоту АЦП
+			
 			initData();
-	
+			
+			protocol::init();
+			protocol::configure(Setup1.address, PROTOCOL_BROADCAST_ADDRESS, PROTOCOL_RX_TIMEOUT);
+			
 			state = 1;
 			timer = now;
 			break;                                                       
@@ -71,11 +70,12 @@ void TTaskInit::process(void)
 	}
 }
 
-//*****************************************************************************
 
-void loadFromNVMemory(void)
+//
+void loadSetup(void)
 {
-	HAL::strobeWDT();
+	Setup1.address	= PROTOCOL_DEFAULT_ADDRESS;
+
 	puts("Init EEPROM: ");
 	switch(initEEPROM())		// также выполняет инициализацию i2c
 	{
@@ -128,9 +128,8 @@ void loadFromNVMemory(void)
 	else
 	{
 		DeviceState.SetupData = 1;
-		Setup1.address	= 0;
+//		Setup1.address	= 0;
   }
-	HAL::strobeWDT();
 		
 	if(Setup3.v[4] < ADC_FD_MIN  ||  Setup3.v[4] > ADC_FD_MAX)
 		Setup3.v[4] = ADC_FD_DEFAULT;

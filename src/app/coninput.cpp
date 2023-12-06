@@ -1,21 +1,19 @@
-#include "hal.h"
-
 #include <stdio.h>
 #include <string.h>
 
 #include <constrinput.h>
 #include <putx.h>
 
-#include "version.h"
+#include "hal.h"
 #include "coninput.h"
 #include "tparameters.h"
 #include "types.h"
 #include "setup.h"
 #include "periphery/eeprom1.h"
+#include "version.h"
 
 static bool processCmd_Write(char *s);
 
-//-------------------------------------------------------------------
 // сообщения при выполнении команд обращения к EEPROM
 const char
 	UNKNOWN_RC[]=		"unknown retcode",
@@ -25,11 +23,11 @@ const char
 	NOROOM[]=				"no room",
 	NOHNDLS[]=			"no more handles";
 
-//-------------------------------------------------------------------
-// команды по rs232, обрабатываемые программой
+// обрабатываемые команды
 const char* const UCommands =
 	"?\\reset\\eepgh\\eepdh\\setv\\set\\setx\\setwr\\out\\r\\w";
 	
+// параметры для processConsoleOutput()
 static uint32_t out=0, outp0=0, outp1=0, outp2=0;
 
 //-------------------------------------------------------------------
@@ -41,20 +39,12 @@ void processConsoleInput(void)
 	char *sp;       
   int32_t v;                 
 
-	//---------------------------------------------------------
-	// обработка команд от PC
-	//---------------------------------------------------------
 	if(cgetc()=='~') out = 0;
 
 	sp=cgets();
-//	if(sp) 	processInputData(sp); 
-//	return;
 
 	if(sp)
 	{         
-		// '/' - повтор предыдущей команды
-		if(*sp!='/') command=cparse(UCommands, sp);
-
 		switch(command)
 		{
 			default: break;
@@ -68,11 +58,9 @@ void processConsoleInput(void)
 				puts("\n>");
 				break;
 
-			//---------------------------------------------------------
 			case 1:									// "reset"
 				HAL::reset();
 
-			//---------------------------------------------------------
 			// вывод handles для всех страниц eeprom
 			case 2:									// "eepgh"
 				for(i=i1=0; i1>=0; i++)
@@ -110,8 +98,7 @@ void processConsoleInput(void)
 //				else puts("?\r>");
 				break;
 
-			//---------------------------------------------------------
-			// просмотр Setup
+			// вывод значений из Setup
 			case 4:									// "setv"
 				puts("\n");
 				if(sscanf(sp, " setv %d", &i)==1 && i<SETUP_NUM_ITEMS)
@@ -120,9 +107,9 @@ void processConsoleInput(void)
 					{
 						putd(i1); puts(i1<10 ? "  " : " ");	// индекс
 						puts(Setup[i]->name(i1));						// имя параметра
-//						putdwx(Setup[i]->get(i1));						// значение
 						putl(Setup[i]->get(i1));						// значение
-//						puts("  0x"); putdwx(Setup[i]->get(i1));
+						puts("  0x");
+						putdwx(Setup[i]->get(i1));					// значение hex
 						puts("\n");
 					}
 					puts(">");
@@ -181,14 +168,13 @@ void processConsoleInput(void)
 				else puts("?\n>");
 				break;
 
-			//---------------------------------------------------------
 			case 8:									// "out"
 				if(sscanf(sp, " out %d %d %d %d", &i, &outp0, &outp1, &outp2) > 0) out = i;
 				else puts("?");
 				puts("\n>");   
 				break;
 
-			case 9:									// "r"
+			case 9:									// "r"  чтение регистра
 				putc('\n');
 				if(sscanf(sp, "r %d", &i) == 1)
 				{
@@ -201,17 +187,15 @@ void processConsoleInput(void)
 				else puts("?\n");
 				break;
 
-			case 10:									// "w"
+			case 10:									// "w"  запись в регистр(ы)
 				putc('\n');
 				processCmd_Write(sp); 
 				break;       
-
-		//---------------------------------------------------------
  		}	// switch
  	}	// if(sp=cgets())
 }
 
-//*****************************************************************************
+
 //
 static bool processCmd_Write(char *s)
 {   
@@ -248,7 +232,7 @@ static bool processCmd_Write(char *s)
 	}
 }
 
-//*****************************************************************************
+
 //
 void processConsoleOutput(void)
 {

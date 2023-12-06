@@ -401,12 +401,12 @@
             <File>
               <FileName>system_LPC17xx.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\src\startup_sk1768\system_LPC17xx.c</FilePath>
+              <FilePath>.\src\startup\system_LPC17xx.c</FilePath>
             </File>
             <File>
               <FileName>startup_LPC17xx.s</FileName>
               <FileType>2</FileType>
-              <FilePath>.\src\startup_sk1768\startup_LPC17xx.s</FilePath>
+              <FilePath>.\src\startup\startup_LPC17xx.s</FilePath>
             </File>
           </Files>
         </Group>
@@ -527,6 +527,16 @@
               <FileName>ts_HiIO.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>.\src\app\ts_HiIO.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>p_slavemsghandlers.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\app\p_slavemsghandlers.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>protocol.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\app\protocol.cpp</FilePath>
             </File>
           </Files>
         </Group>

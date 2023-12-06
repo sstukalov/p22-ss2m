@@ -6,7 +6,9 @@
 #define DEFINES_H
 
 
-//----    SOFT TIMERS    ------------------------------------------------------ 
+//-----------------------------------------------------------------------------
+//                            Soft timers
+//-----------------------------------------------------------------------------
 #ifndef	SOFT_TIMERS_NUM
 #define SOFT_TIMERS_NUM		2			// число программных таймеров
 #endif
@@ -21,18 +23,34 @@
 #define SDCARD_TIMER_INTERVAL		(CLCK_T/100)	// 10 мс
 
 
-//----    UARTs    ------------------------------------------------------------ 
+//-----------------------------------------------------------------------------
+//                            Каналы связи
+//-----------------------------------------------------------------------------
 #define UART0_BAUD		  	115200
 #define UART1_BAUD		  	115200
 #define UART2_BAUD		  	115200
 
 // размер буферов приема/передачи
-#define UART0_TX_BUFFER_SIZE		 128
-#define UART0_RX_BUFFER_SIZE		 512
-#define UART1_TX_BUFFER_SIZE		 128
+#define UART0_TX_BUFFER_SIZE		 128      // RS232
+#define UART0_RX_BUFFER_SIZE		  64
+#define UART1_TX_BUFFER_SIZE		 512      // RS485 основной
 #define UART1_RX_BUFFER_SIZE		 128
 #define UART2_TX_BUFFER_SIZE		 128
 #define UART2_RX_BUFFER_SIZE		 128
+
+// Обмен с ВУ
+
+#define PROTOCOL_DEFAULT_ADDRESS	  1		    // default self address
+#define PROTOCOL_BROADCAST_ADDRESS	0xFF		// broadcast address
+#define PROTOCOL_RX_TIMEOUT					3			  // таймаут приема, мс
+
+// ID физических каналов связи
+#define LINK_ID_RS232       0
+#define LINK_ID_RS485       1
+#define LINK_ID_RS485_2     2
+
+// ID канала свзяи с ВУ - вынесен за диапазон физических каналов связи
+#define LINK_ID_HI_IO				10
 
 
 //-----------------------------------------------------------------------------
@@ -51,7 +69,7 @@
 // Размер одного буфера данных - 300 отсчетов int32 + 8 байт заголовок.     
 // Данные записываются в буфер сразу по три отсчета - по числу каналов.
 #define DATA_N								300									// число отсчетов в буфере
-#define MAX_DATA_BUFFER_SIZE	((DATA_N)*4 + 8)		// размер буфера, байт
+#define DATA_BUFFER_SIZE	((DATA_N)*4 + 8)		// размер буфера, байт
 #define DATA_BUFFERS_N				12									// число буферов данных в системе
 
 
