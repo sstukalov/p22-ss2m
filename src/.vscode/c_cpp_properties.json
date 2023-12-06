@@ -1,0 +1,28 @@
+{
+    "configurations": [
+        {
+            "name": "Keil-ARMCC-v5",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${workspaceFolder}/comm",
+                "${workspaceFolder}/lpc",
+                "${workspaceFolder}/port_lpc17xx",
+                "${workspaceFolder}/boot/**",
+                "${workspaceFolder}/dataio",
+                "${workspaceFolder}/protocol",
+                "${workspaceFolder}/app/**",
+                "c:/Keil_v5/ARM/ARMCC/include"
+            ],
+            "defines": [
+                "_DEBUG",
+                "__CC_ARM",
+                "__cplusplus",
+                "CPU_SECTORS_NUM=30",
+                "SKLPC1768"
+            ],
+            "cStandard": "c17",
+            "cppStandard": "c++17"
+        }
+    ],
+    "version": 4
+}

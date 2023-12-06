@@ -1,0 +1,10 @@
+/DebugConfig/
+/Lst/
+/Obj/
+
+**.bak
+*.user1
+*.uvoptx
+*.scvd
+*.txt
+*.ini

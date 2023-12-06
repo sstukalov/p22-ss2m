@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "src"
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"exception": "cpp",
+			"new": "cpp",
+			"string": "cpp"
+		}
+	}
+}
