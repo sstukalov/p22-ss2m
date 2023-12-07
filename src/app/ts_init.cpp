@@ -43,7 +43,10 @@ void TTaskInit::process(void)
 		default: 
 		case 0:
 			initParameters();             
-			loadSetup();
+	
+			// @@
+			Setup1.address	= PROTOCOL_DEFAULT_ADDRESS;
+//			loadSetup();
 			
 			puts("S/N:"); putd(Setup1.serialNumber); puts("  address:"); putd(Setup1.address); putc('\n');
   		

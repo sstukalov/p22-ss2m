@@ -296,14 +296,14 @@
 #define SCS_Val               0x00000020
 #define CLKSRCSEL_Val         0x00000001
 #define PLL0_SETUP            1
-#define PLL0CFG_Val           0x0000000B
+#define PLL0CFG_Val           0x00000007
 #define PLL1_SETUP            0
 #define PLL1CFG_Val           0x00000023
-#define CCLKCFG_Val           0x0000000B
+#define CCLKCFG_Val           0x00000003
 #define USBCLKCFG_Val         0x00000000
 #define PCLKSEL0_Val          0x00000000
-#define PCLKSEL1_Val          0x00000000
-#define PCONP_Val             0x20208008
+#define PCLKSEL1_Val          0x10000014
+#define PCONP_Val             0x2120869C
 #define CLKOUTCFG_Val         0x00000000
 
 
@@ -320,7 +320,7 @@
 // </e>
 */
 #define FLASH_SETUP           1
-#define FLASHCFG_Val          0x00004000
+#define FLASHCFG_Val          0x00003000
 
 /*
 //-------- <<< end of configuration section >>> ------------------------------
