@@ -188,7 +188,7 @@ static inline void processRxData(TBuffer* buffer, uint16_t limit, uint16_t id)
 	
 	if(n)
 //    Protocol::processInputData(buffer, n, id);             
-    Protocol::processInputData(buffer, n);
+    protocol::processInputData(buffer, n);
 }
 
 //

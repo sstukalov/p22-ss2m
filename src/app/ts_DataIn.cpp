@@ -1,8 +1,13 @@
 // ts_DataIn.cpp
 //                 
-// Ввод даных с АЦП по прерываниям.
-// Выполнется ввод в буферы dataBuffers с нормированием к int32_t.
-// При завершении ввода очередного буфера посылается сообщение msgDataBufferReady.
+// Ввод даных с АЦП
+//
+// Выполнется ввод в буферы dataBuffers с нормированием к int32.
+// Обработка буферов выполняется в data_buffers.cpp - информация о состоянии буферов
+// передается вызовами data_buffers::handleBufferlock() data_buffers::handleBufferUnlock().
+// Также при завершении ввода очередного буфера посылается сообщение msgDataBufferReady - 
+// по сообщению выполняются вспомогательные действия по обработке буферов данных - вывод
+// отлдаочной информации и т.п.
 
 #include <stdio.h>
 #include <string.h>
@@ -12,137 +17,25 @@
 #include "tparameters.h"
 #include "types.h"
 #include "debug.h"
+#include "data_buffers.h"
+#include "data_service.h"
 #include "config/defines.h"
 
-//*****************************************************************************
-//         Обслуживание ввода данных из АЦП в выходные буферы
-//*****************************************************************************
-
-//
-// 
-//
-class TDataService
-{
-	private:
-	static const uint32_t		MaxSamples = DATA_N;							// макс. количество отсчетов в выходном буфере
-
-	TDataBuffer	**buffers;
-
-	uint16_t
-			indexMin,						// начальный индекс в buffers
-			indexMax,						// конечный индекс в buffers
-			pktMin,							// начальный номер пакета
-			pktMax,							// конечный номер пакета
-			index,							// оперативный индекс в buffers - текущий буфер для ввода данных
-			outIndex,						// индекс заполненного буфера - передается вызывающему коду
-			packet;							// текущий номер пакета
-
-	uint32_t	errors;				// число аппаратных ошибок
-
-	int32_t		coffset[NUMC];		// коды коррекции смещения
-
-	volatile bool ready;		//  готовность очередного буфера
-
-	public:
-
-	TDataService(TDataBuffer *abuffers[], uint16_t iMin, uint16_t iMax,  uint16_t pMin, uint16_t pMax, int32_t *acoffset=0) :
-		buffers(abuffers),
-		indexMin(iMin),
-		indexMax(iMax),
-		pktMin(pMin),
-		pktMax(pMax)
-		{
-			if(acoffset)
-				for(int i=0; i<NUMC; i++)
-					coffset[i] = acoffset[i];
-			else
-				for(int i=0; i<NUMC; i++)
-					coffset[i] = 0;
-		}
-
-	// Возвращает true, если текущий буфер заполнен полностью
-	bool isBufferDone(void) { return buffers[index]->dataSize >= MaxSamples ? true : false; }
-
-	// Возвращает true при готовности очередного выходного буфера
-	bool isOutBufferReady(void)		{ return ready; }
-
-	// Код коррекции смещения для канала n
-	// n		0 .. ADC_N-1
-	int32_t getCOffset(int n)			{ return coffset[n]; }
-
-	// Индекс текущего буфера для ввод данных
-	uint16_t getIndex(void) { return index; }
-
-	// Индекс очередного выходного буфера
-	uint16_t getOutIndex(void) { return outIndex; }
-
-	// 
-	uint32_t getErrors(void) { return errors; }
-
-	// Сброс флага готовности выходного буфера
-	void clearReady(void)	{ ready = false; }
-
-	// Инкремент счетчика аппаратных ошибок
-	void sigError(void) { errors++; }
-
-	// Установка в начальное состояние перед пуском измерения.
-	// Внимание: При вызове из конструктора объекта ранее должна быть выполнена
-	// инициализация массива значений, передаваемых в buffers.
-	void reset(void)
-	{
-		index 		= indexMin;
-		outIndex 	= 0;
-		packet 		= pktMin;
-		errors 		= 0;
-		ready			= false;
-
-		for(int i=indexMin; i<indexMax; i++)
-		{
-			buffers[i]->dataSize = 0; 
-			buffers[i]->packetNumber = 0; 
-		}
-  }
-
-
-	//
-	// Переход к следующему буферу при заполнении текущего. 
-	// Присваивает текущему буферу packetNumber и устанавливает флаг готовности выходного буфера.
-	//
-	// ts		timestamp для нового буфера
-	//
-	void nextBuffer(uint32_t ts)
-	{
-		ready = true;
-		outIndex = index;
-		buffers[index]->packetNumber = packet;
-			
-		if(++packet >= pktMax)
-			packet = pktMin;
-		
-		if(++index >= indexMax)
-			index = indexMin;
-			
-		buffers[index]->dataSize = 0; 
-		buffers[index]->packetNumber = 0;
-		buffers[index]->sync = ts;
-	}
-
-};
 
 //*****************************************************************************
 //                              Variables
 //*****************************************************************************
 
 #if ADC_N == 1
-	TDataService	service[ADC_N] = 
+	DataService	service[ADC_N] = 
 	{
-		TDataService(dataBuffers, 0, DATA_BUFFERS_N, ADC1_PKT_MIN, ADC1_PKT_MAX)
+		DataService(dataBuffers, 0, DATA_BUFFERS_N, ADC1_PKT_MIN, ADC1_PKT_MAX)
 	};
 #elif ADC_N == 2
-	TDataService	service[ADC_N] = 
+	DataService	service[ADC_N] = 
 	{
-		TDataService(dataBuffers, 0,                DATA_BUFFERS_N/2-1, ADC1_PKT_MIN, ADC1_PKT_MAX),
-		TDataService(dataBuffers, DATA_BUFFERS_N/2, DATA_BUFFERS_N,     ADC2_PKT_MIN, ADC2_PKT_MAX)
+		DataService(dataBuffers, 0,                DATA_BUFFERS_N/2-1, ADC1_PKT_MIN, ADC1_PKT_MAX),
+		DataService(dataBuffers, DATA_BUFFERS_N/2, DATA_BUFFERS_N,     ADC2_PKT_MIN, ADC2_PKT_MAX)
 	};
 #endif
 
@@ -154,15 +47,13 @@ static int32_t simData = 0;					// имитация данных АЦП
 
 
 //*****************************************************************************
-//                     Ввод данных с АЦП по прерываниям
+//                       Ввод с АЦП по прерываниям
 //*****************************************************************************
 
-//
 // Чтение отсчета из буфера SPI, нормирование и коррекция смещения.
 //
 // ssp					указатель на используемый SSP
 // coffset			код коррекции смещения
-//
 inline int32_t readSample(HAL::SSP *ssp, int32_t coffset)
 {
 	uint32_t d0, d1;
@@ -175,14 +66,12 @@ inline int32_t readSample(HAL::SSP *ssp, int32_t coffset)
 }
 
 
-//
 // Чтение данных из буфера SPI и запись в выходной буфер.
 // При заполнении текущего буфера выполняет переход на следующий буфер и
 // устанавливает флаг готовности буфера. Номер заполненного буфера заносится в service.
 //
 // service		служебные данные для обработки буфера
-//
-inline void readData(TDataService *service, HAL::SSP *ssp)
+inline void readData(DataService *service, HAL::SSP *ssp)
 {
 	int32_t o[NUMC];
 
@@ -202,8 +91,11 @@ inline void readData(TDataService *service, HAL::SSP *ssp)
 #endif
 
 		if(service->isBufferDone())			// буфер заполнен, переход к следующему
-		{	
+		{
+			data_buffers::handleBufferUnlock(service->getIndex());
 			service->nextBuffer(HAL::timestamp);
+			data_buffers::handleBufferLock(service->getIndex());
+
 #ifdef DEBUG_SIMULATE_DATA		
 			simData = 0;
 #endif			
@@ -213,9 +105,7 @@ inline void readData(TDataService *service, HAL::SSP *ssp)
 }	
 
 
-//
 // EINT3 - готовность данных АЦП1
-//
 extern "C" void EINT3_IRQHandler(void)
 {
 	LPC_SC->EXTINT = (1 << 3);					// clear EINT3 flag
@@ -240,9 +130,8 @@ extern "C" void EINT3_IRQHandler(void)
   return;
 } 
 
-//
+
 // EINT2 - готовность данных АЦП2
-//
 #if ADC_N == 2
 extern "C" void EINT2_IRQHandler(void)
 {
@@ -269,9 +158,8 @@ extern "C" void EINT2_IRQHandler(void)
 } 
 #endif
 
-//
+
 // Инициализация: конфигурирование интерфейса, разрешение прерываний
-//
 static void setup(void)
 {
 	#if ADC_N == 1
@@ -296,9 +184,7 @@ static void setup(void)
 }
 
 
-//
 // Завершение работы, запрет прерываний
-//
 static void shutdown(void)
 {
 	NVIC_DisableIRQ(EINT3_IRQn);
@@ -310,13 +196,11 @@ static void shutdown(void)
 //                             TTaskDataIn
 //*****************************************************************************
 
-//
 // Обработчик внешних команд модуля АЦП.
 // code		kOpReadState  - чтение состояния задачи
 //				kOpMeasStart	- выполнить старт измерения <синхронизацию> 
 //				kOpMeasStop		- останов измерения
 // При чтении состояния возвращает состояние задачи - см. TTaskDataIn::st..
-//
 uint32_t TTaskDataIn::tsDataInExecute(uint16_t code)
 {                                       
 	switch(code)
@@ -351,7 +235,7 @@ uint32_t TTaskDataIn::tsDataInExecute(uint16_t code)
 void TTaskDataIn::activate(void)
 {
 	TBaseTask::activate();            
-	state = stReset;
+	state = stIdle;
 	::active = false;
 	setup();
 //	tsDataInExecute(stDataIn);				// ПУСК ИЗМЕРЕНИЯ
@@ -361,7 +245,7 @@ void TTaskDataIn::activate(void)
 //
 void TTaskDataIn::deactivate(void)
 {
-	state = stReset;
+	state = stIdle;
 	::active = false;
 	shutdown();
 	TBaseTask::deactivate();                      
@@ -380,6 +264,11 @@ void TTaskDataIn::process(void)
 	switch(state)
 	{
 		default: break; 
+
+		case stReset:
+			data_buffers::reset();
+			state = stIdle;
+			break;
 			
 		// Завершение синхронизации - пуск измерения
 		case stWaitSync:				
@@ -395,7 +284,10 @@ void TTaskDataIn::process(void)
 				HAL::timestamp = 0;
 				
 				for(int i=0; i<ADC_N; i++)
+				{
 					service[i].reset();
+					data_buffers::handleBufferLock(service[i].getIndex());
+				}
 
 				::active = true;
 
@@ -421,4 +313,3 @@ void TTaskDataIn::process(void)
 			break;
 	}                   
 }
-

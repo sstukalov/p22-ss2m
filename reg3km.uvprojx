@@ -538,6 +538,11 @@
               <FileType>8</FileType>
               <FilePath>.\src\app\protocol.cpp</FilePath>
             </File>
+            <File>
+              <FileName>data_buffers.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\app\data_buffers.cpp</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

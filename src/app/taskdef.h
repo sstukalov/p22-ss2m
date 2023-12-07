@@ -31,7 +31,8 @@ class TTaskDataIn : public TBaseTask
 	public:
 		// Состояние задачи ввода данных
 		enum {
-			stReset=0,		// сброс, ввод данных не выполняется
+			stIdle = 0,		// ввод данных не выполняется
+			stReset,			// сброс
 			stWaitSync,		// ожидание завершения синхронизации
 			stDataIn};		// ввод данных
 
