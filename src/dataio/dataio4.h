@@ -501,12 +501,14 @@ public:
 		header.preamble 		= kPacketPreamble;
 		header.srcAddress 	= selfAddress;
 		header.destAddress 	= destAddress;
+		header.dataSize			= msgSize + dataSize;
 		header.crc16 			= calcBlockCRC16i(reinterpret_cast<uint8_t*>(&header), sizeof(PacketHeader)-sizeof(uint16_t), kCrc16Init);
-		header.crc16data 	= calcBlockCRC16i(reinterpret_cast<uint8_t*>(&msg), msgSize, kCrc16Init);
+		header.crc16data 	= calcBlockCRC16i(msg, msgSize, kCrc16Init);
 		if(dataSize)
 			header.crc16data = calcBlockCRC16i(data, dataSize, header.crc16data);
 
-		if(sizeof(header) + msgSize + dataSize > tx->getFree(linkId)) return rcNoFreeSpace;
+		if(sizeof(header) + msgSize + dataSize > tx->getFree(linkId))
+			return rcNoFreeSpace;
 		
 		txn  = tx->write(linkId, reinterpret_cast<uint8_t*>(&header), sizeof(header));
 		txn += tx->write(linkId, msg, msgSize);

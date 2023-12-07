@@ -148,7 +148,7 @@ bool TDevice_Parameters::__read(uint16_t n, int32_t* v)
 #endif			
 			return false;
 
-//		case 0:		*v = DEVICE_ID_N;						break;
+		case 0:		*v = 0x00002209;						break;
 		case 1:		*v = VERSION_N;							break;
 
 		case 2:		*v = Setup1.serialNumber;		break;
