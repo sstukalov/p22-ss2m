@@ -73,9 +73,7 @@ void processInputData(TBuffer* buffer, uint16_t n)
 			srcAddress = src;
 			
 			uint8_t msgId;
-			// while(layer3Ptr->getMessagePtr(&msgId, &rxDataBuffer) == 0)
-			// 	rxMessageHandler->processRxMessage(rxDataBuffer, dest, src);
-			if(messageReciever.getMessage(&msgId, &data) == dataio::rcOk)
+			while(messageReciever.getMessage(&msgId, &data) == dataio::rcOk)
 				RxMessageHandler(data, dest, src);
 				
 			packetReciever.start();
