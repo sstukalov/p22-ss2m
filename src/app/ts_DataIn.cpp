@@ -17,8 +17,8 @@
 #include "tparameters.h"
 #include "types.h"
 #include "debug.h"
-#include "data_buffers.h"
 #include "data_service.h"
+#include "data_buffers_io.h"
 #include "config/defines.h"
 
 
@@ -92,9 +92,9 @@ inline void readData(DataService *service, HAL::SSP *ssp)
 
 		if(service->isBufferDone())			// буфер заполнен, переход к следующему
 		{
-			data_buffers::handleBufferUnlock(service->getIndex());
+//			data_buffers::handleBufferUnlock(service->getIndex());
 			service->nextBuffer(HAL::timestamp);
-			data_buffers::handleBufferLock(service->getIndex());
+//			data_buffers::handleBufferLock(service->getIndex());
 
 #ifdef DEBUG_SIMULATE_DATA		
 			simData = 0;
@@ -266,7 +266,7 @@ void TTaskDataIn::process(void)
 		default: break; 
 
 		case stReset:
-			data_buffers::reset();
+			data_buffers_io::reset();
 			state = stIdle;
 			break;
 			
@@ -286,7 +286,7 @@ void TTaskDataIn::process(void)
 				for(int i=0; i<ADC_N; i++)
 				{
 					service[i].reset();
-					data_buffers::handleBufferLock(service[i].getIndex());
+//					data_buffers_io::handleBufferLock(service[i].getIndex());
 				}
 
 				::active = true;

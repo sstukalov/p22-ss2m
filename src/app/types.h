@@ -8,6 +8,20 @@
 #include "config/defines.h"
 #include "tdatabuffer.h"
 
+//-----------------------------------------------------------------------------
+//                    Константы 
+//-----------------------------------------------------------------------------
+
+// Информационные значения для TDataBuffer.packetNumber
+const uint16_t kPnBufferFree			= 0;				// буфер свободен
+const uint16_t kPnBufferActive		= 0xFFFF;		// выполняется ввод данных в буфер
+
+const uint16_t kDataMessageId = 0;
+const uint16_t kDataSizeOfSample = 16;
+
+
+
+//-----------------------------------------------------------------------------
 
 typedef struct tagDeviceState
 {

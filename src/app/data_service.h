@@ -88,7 +88,7 @@ class DataService
 		for(int i=indexMin; i<indexMax; i++)
 		{
 			buffers[i]->dataSize = 0; 
-			buffers[i]->packetNumber = 0; 
+			buffers[i]->packetNumber = kPnBufferFree; 
 		}
   }
 
@@ -111,7 +111,7 @@ class DataService
 			index = indexMin;
 			
 		buffers[index]->dataSize = 0; 
-		buffers[index]->packetNumber = 0;
+		buffers[index]->packetNumber = kPnBufferActive;
 		buffers[index]->sync = ts;
 	}
 };    // class

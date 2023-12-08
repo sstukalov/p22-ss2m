@@ -20,8 +20,8 @@
 #include "tparameters.h"
 #endif
 
-#ifdef Handle_ADC1_Buffers
-#include "adc1_buffers.h"
+#ifdef Handle_DataBuffersIo
+#include "data_buffers_io.h"
 #endif
 
 #ifdef Handle_BootService
@@ -135,9 +135,8 @@ void handleMsgPValue(dataio::TMsgParameterValue* msg, uint16_t destAddress, uint
 	puts(" v:"); putl(msg->parameterValue);
 	putc('\n');
 #endif
-	
+
 	deviceIO.rxParameterValue(srcAddress, msg->parameterNumber, msg->parameterValue);
-	
 	AI16Reg.rxParameterValue(srcAddress, msg->parameterNumber, msg->parameterValue); */
 }
 
@@ -334,6 +333,7 @@ puts(" &addr:");   putdwx((uint32_t)msg->addr); putc('\n'); */
 //
 void handleMsgAppType(dataio::TMsgAppTypeHeader* msg, uint16_t destAddress, uint16_t srcAddress)
 {
+	using namespace dataio;
 	switch(msg->type)
 	{     
 		default:	break;
@@ -345,36 +345,32 @@ void handleMsgAppType(dataio::TMsgAppTypeHeader* msg, uint16_t destAddress, uint
 			break;
 #endif
 		
-		//---- обрабатываются в adc1_buffers.cpp ------------
-#ifdef Handle_ADC1_Buffers
+#ifdef Handle_DataBuffersIo
 		case MsgApp_RequestData:
-//			ADC1_Buffers::handleMsgRequestData(srcAddress, msg);
-
-			if(ADC1_Buffers::getDataReadyInfo() > 0)
-				ADC1_Buffers::handleMsgRequestData(srcAddress, msg);
+			if(data_buffers_io::getDataReadyInfo() == data_buffers_io::rcIsFullBuffer)
+				data_buffers_io::handleMsgRequestData(msg);
 			else																	// при отсутствии данных послать MsgApp_DataAbsence
 			{
-				dataio::TMsgAppTypeHeader m;
-				m.id							= dataio::MsgAppType;
+				TMsgAppTypeHeader m;
+				m.id							= MsgAppType;
 			  m.sequenceNumber	= msg->sequenceNumber;
 			  m.type					= MsgApp_DataAbsence;
 			  m.dataSize			= 0;   
 			  
-				Protocol::addMessage((uint8_t*)&m, 0);
-				Protocol::sendPacket(srcAddress);
+				protocol::addMessage(reinterpret_cast<uint8_t*>(&m), 0);
+//				Protocol::sendPacket(srcAddress);
 			}
 			break;
 			
 		case MsgApp_DataAcknowledge:
-			ADC1_Buffers::handleMsgDataAcknowledge(srcAddress, (TMsgAppDataAcknowledge*)msg);
+			data_buffers_io::handleMsgDataAcknowledge(reinterpret_cast<dataio::TMsgAppDataAcknowledge*>(msg));
 			break;
 			
 		case MsgApp_RequestStateInfo:
-			ADC1_Buffers::handleMsgRequestStateInfo(srcAddress, msg);
+//			data_buffers_io::handleMsgRequestStateInfo(srcAddress, msg);
 			break;            
 #endif			
 
-		//---- обрабатываются в данном файле ----------------
 #ifdef Handle_DateTime
 		case MsgApp_RequestDateTime:
 			handleMsgRqDateTime(msg, srcAddress);

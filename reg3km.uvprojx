@@ -539,9 +539,9 @@
               <FilePath>.\src\app\protocol.cpp</FilePath>
             </File>
             <File>
-              <FileName>data_buffers.cpp</FileName>
+              <FileName>data_buffers_io.cpp</FileName>
               <FileType>8</FileType>
-              <FilePath>.\src\app\data_buffers.cpp</FilePath>
+              <FilePath>.\src\app\data_buffers_io.cpp</FilePath>
             </File>
           </Files>
         </Group>
