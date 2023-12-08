@@ -68,10 +68,11 @@
 
 // Размер одного буфера данных - 300 отсчетов int32 + 8 байт заголовок.     
 // Данные записываются в буфер сразу по три отсчета - по числу каналов.
-#define DATA_N								300									// число отсчетов в буфере
-#define DATA_BUFFER_SIZE	((DATA_N)*4 + 8)		// размер буфера, байт
-#define DATA_BUFFERS_N				12									// число буферов данных в системе
+#define DATA_N								150									              // число отсчетов Int32 в буфере
+#define DATA_BUFFER_SIZE	((DATA_N)*(sizeof(int32_t)) + 8)		  // размер буфера, байт
+#define DATA_BUFFERS_N				32									              // число буферов данных в системе
 
+#define MAX_DATA_BUFFER_SIZE	DATA_BUFFER_SIZE                  // для TDataBuffer
 
 //-----------------------------------------------------------------------------
 //                               Ввод данных
@@ -93,8 +94,8 @@
 #define ADC_FCLK_SCALE    512           // коэф. для внешнего АЦП: Fclk = Ft * ADC_FCLK_SCALE 
 
 #define ADC_FD_MIN				 10						// мин.  Fd АЦП
-#define ADC_FD_MAX       1000						// макс. Fd АЦП
-#define ADC_FD_DEFAULT		100						// Fd АЦП
+#define ADC_FD_MAX        400						// макс. Fd АЦП
+#define ADC_FD_DEFAULT		 10						// Fd АЦП
 
 
 //-----------------------------------------------------------------------------

@@ -10,13 +10,12 @@ uint32_t 	R19,			// управление отладочной информацией
 					R30;			// состояние операций с EEPROM
 				
 
-
 //-----------------------------------------------------------------------------
-//                           ДАННЫЕ ИЗМЕРЕНИЯ
+//                     Буферы для данных измерения
 //-----------------------------------------------------------------------------
 
 // Low level buffer
-static uint8_t dbuffer[MAX_DATA_BUFFER_SIZE*DATA_BUFFERS_N];
+static uint8_t dbuffer[DATA_BUFFER_SIZE*DATA_BUFFERS_N];
 
 /* TDataBuffer	*dataBuffers[DATA_BUFFERS_N] = 		// ptr буферы данных
 	{
@@ -40,5 +39,5 @@ TDataBuffer	*dataBuffers[DATA_BUFFERS_N]; 			// ptr буферы данных
 void initData(void)
 {
 	for(int i=0; i<DATA_BUFFERS_N; i++)
-		dataBuffers[i] = (TDataBuffer*)(dbuffer + MAX_DATA_BUFFER_SIZE*i);
+		dataBuffers[i] = (TDataBuffer*)(dbuffer + DATA_BUFFER_SIZE*i);
 }

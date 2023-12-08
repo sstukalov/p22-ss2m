@@ -44,15 +44,15 @@ const uint8_t MsgApp_StateInfo_9221					= 0x53;		// БИТ-1 БРЭПП
 const uint8_t MsgApp_StateInfo_5430					= 0x54;		// ПРД
 
 // идентификаторы сообщений с данными измерения
-const uint8_t MsgApp_Dataint16_tx2	= 0x62;	
-const uint8_t MsgApp_Dataint16_tx3	= 0x63;	
-const uint8_t MsgApp_Dataint16_tx4	= 0x64;	
-const uint8_t MsgApp_Dataint16_tx6  = 0x66;
-const uint8_t MsgApp_Dataint16_tx8	= 0x68;	
-const uint8_t MsgApp_Dataint32_tx2	= 0x6a;	
-const uint8_t MsgApp_Dataint32_tx3	= 0x6b;	
-const uint8_t MsgApp_Dataint32_tx4	= 0x6c;	
-const uint8_t MsgApp_Dataint32_tx8	= 0x6d;	
+const uint8_t MsgApp_DataInt16x2	= 0x62;	
+const uint8_t MsgApp_DataInt16x3	= 0x63;	
+const uint8_t MsgApp_DataInt16x4	= 0x64;	
+const uint8_t MsgApp_DataInt16x6  = 0x66;
+const uint8_t MsgApp_DataInt16x8	= 0x68;	
+const uint8_t MsgApp_DataInt32x2	= 0x6a;	
+const uint8_t MsgApp_DataInt32x3	= 0x6b;	
+const uint8_t MsgApp_DataInt32x4	= 0x6c;	
+const uint8_t MsgApp_DataInt32x8	= 0x6d;	
 
 // идентификаторы сообщений с данными УХД
 const uint8_t MsgApp_SvData16x2		= 0x72;	
@@ -89,8 +89,8 @@ const uint16_t MsgApp_BootAck      = 0x102;
 //
 // N - количество каналов
 //
-const uint16_t MsgApp_Dataint16_txBase	= 0x200;		// данные int16_t
-const uint16_t MsgApp_Dataint32_txBase	= 0x300;		// данные int32_t
+const uint16_t MsgApp_DataInt16xBase	= 0x200;		// данные int16_t
+const uint16_t MsgApp_DataInt32xBase	= 0x300;		// данные int32_t
 };	// namespace
 
 #endif
