@@ -1,13 +1,9 @@
 // version.h
 //
-// project: reg3km
+// project: reg3km  ÐÀÑ-3Ê-Ì (2022)
 // pcb:     ss2m-ctrl
-//
-// ÐÀÑ-3Ê-Ì (2022)
 
-#define VERSION  			"reg3km"
-
-#define VERSION_N			0
+#define VERSION_N			1
 
 /*-----------------------------------------------------------------------------
 

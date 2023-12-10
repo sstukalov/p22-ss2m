@@ -2,17 +2,17 @@
 
 #include "hal.h"
 #include "coninput.h"
-#include "version.h"
 #include "tasks.h"
-//#include "types.h"
+#include "version.h"
+#include "config/defines.h"
 
 void putInitState(void)
 {
-	puts(VERSION);  putc(' '); puts(__DATE__); putc(' '); puts(__TIME__);
-	puts("  FCCLK:");
-  putl(FCCLK);
-  puts(" FPCLK:");
-  putl(FPCLK);
+	puts("\ndevice id:");		putdwx(DEVICE_ID);
+	puts(" v.");						putl(VERSION_N);  putc(' ');
+	puts(__DATE__); putc(' '); puts(__TIME__);
+	puts("  FCCLK:");				putl(FCCLK);
+  puts(" FPCLK:");				putl(FPCLK);
   putc('\n');
 }
 
