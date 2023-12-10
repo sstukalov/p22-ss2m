@@ -3,5 +3,5 @@
 void initTasks(void);
 void processTasks(void);  
 
-TBaseTask* getTaskPtr(unsigned short taskID);
+TBaseTask* getTask(unsigned short taskID);
 

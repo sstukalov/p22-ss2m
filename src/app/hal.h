@@ -48,6 +48,11 @@ namespace HAL
 	
 	extern 	Pin	pARdy;			  					// АЦП:RDY
 
+	// Устанавливается при выполнении синхронизации по внешнему сигналу.
+	// Одновременно сбрасывается timestamp.
+	extern volatile bool	extSyncFlag;		
+
+
 	//---- hal.cpp --------------------------------------------------------------
 	void process(void);
 	void init(void);
@@ -65,7 +70,11 @@ namespace HAL
 	#define TIMEOUT(timer, msec)		(HAL::difftime((timer), now) >= MS_TO_TICKS(msec))
 #endif
 
+	// Получение флага внешней синхронизации
+	inline bool getExtSyncFlag(void) { return extSyncFlag; } 
 
+	// Сброс флага внешней синхронизации почле обработки
+	inline void clearExtSyncFlag(void) { extSyncFlag = false; } 
 
 	// пуск таймера для обслуживания процесса записи в EEPROM
 	// return: true  - Ok

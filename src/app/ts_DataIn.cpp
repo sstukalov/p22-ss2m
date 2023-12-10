@@ -238,7 +238,7 @@ void TTaskDataIn::activate(void)
 	state = stIdle;
 	::active = false;
 	setup();
-//	tsDataInExecute(stDataIn);				// ÏÓÑÊ ÈÇÌÅÐÅÍÈß
+	tsDataInExecute(stDataIn);				// ÏÓÑÊ ÈÇÌÅÐÅÍÈß
 }                       
 
 
@@ -274,15 +274,14 @@ void TTaskDataIn::process(void)
 		case stWaitSync:				
 			// äëèòåëüíîñòü óäåðæàíèÿ SYNC=0 - ìèí. äâà ïåðèîäà Fclk
 			// ïðè Ft ÀÖÏ > 2 Ãö ýòî ãàðàíòèðîâàííî ìåíåå 1 ìñ
-			if(HAL::difftime(timer, now) > MS_TO_TICKS(2))
+			if(HAL::difftime(timer, now) >= MS_TO_TICKS(1))
 			{
 				HAL::setADC_Sync(1);
 				HAL::SSP0.emptyRxFIFO();
 #if ADC_N == 2
 				HAL::SSP1.emptyRxFIFO();
 #endif
-				HAL::timestamp = 0;
-				
+			
 				for(int i=0; i<ADC_N; i++)
 				{
 					service[i].reset();

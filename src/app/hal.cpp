@@ -21,7 +21,7 @@
 #include "periphery/eeprom1.h"
 #include "periphery/sd.h"
 #include "softtimers.h"
-#include "types.h"
+//#include "types.h"
 #include "config/defines.h"
 #include "config/hal_io_defines.h"
 
@@ -67,6 +67,11 @@ volatile uint32_t ticks;				// system ticks counter
 uint32_t clck_t;								// ticks per second constant
 
 volatile uint32_t	timer1PeriodClocks, timer1Ticks, timer1Sync=0;
+
+	// Устанавливается при выполнении синхронизации по внешнему сигналу.
+	// Одновременно сбрасывается timestamp.
+volatile bool	extSyncFlag = false;
+
 
 #ifdef UART2_AS_EXT_SYNC
 uint32_t	extSyncTimer;					// отсчет дительности активного уровня сигнала внешней синхронизации
@@ -140,8 +145,8 @@ extern "C" void EINT1_IRQHandler(void)
 	// При длительности импульса в допустимых пределах - отработать синхронизацию
 	if(HAL::extSyncTimer >= EXT_SYNC_MIN_T  &&  HAL::extSyncTimer <= EXT_SYNC_MIN_T)
 	{
-		HAL::timestamp = 0;			// сбросить R21
-		R20 = 2;			          // установить флаг выполнения ExtSync
+		HAL::timestamp = 0;				// сбросить timestamp
+		HAL::extSyncFlag = true;	// установить флаг выполнения ExtSync
 	}
 
 	NVIC_ClearPendingIRQ(EINT1_IRQn);

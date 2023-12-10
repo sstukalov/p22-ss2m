@@ -1,19 +1,13 @@
 // ts_monitor.cpp
 
 #include <stdio.h>
-//#include <string.h>
 #include <supervisor.h>
 #include "hal.h"
 #include "taskdef.h"
-#include "tparameters.h"
-#include "types.h"
+#include "tasks.h"
+//#include "tparameters.h"
+//#include "types.h"
 
-#include <putx.h>
-
-
-//*****************************************************************************
-//                             TTaskMonitor
-//*****************************************************************************
 //
 void TTaskMonitor::activate(void)
 {
@@ -39,9 +33,15 @@ void TTaskMonitor::handleEvent(TCMessage* msg)
 	} 
 }
 
-//*****************************************************************************
 //
 void TTaskMonitor::process(void)
-{                             
-}
+{
+	if(HAL::getExtSyncFlag())			// выполнена внешняя синхронизация
+	{
+		HAL::clearExtSyncFlag();
 
+		// При сбросе таймера синхронизации перезапустить измерение
+		if(HAL::timestamp == 0)
+			((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStart);
+	}
+}

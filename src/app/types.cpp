@@ -6,7 +6,7 @@
 TDeviceState DeviceState;
 
 uint32_t 	R19,			// управление отладочной информацией
-					R20,
+					R20,			// 
 					R30;			// состояние операций с EEPROM
 				
 

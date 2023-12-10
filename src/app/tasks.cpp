@@ -43,7 +43,7 @@ void processTasks(void)
 #endif
 }
 
-TBaseTask* getTaskPtr(uint16_t taskID)
+TBaseTask* getTask(uint16_t taskID)
 {
 	return taskID < tasksNum ? tasks[taskID] : 0;
 }

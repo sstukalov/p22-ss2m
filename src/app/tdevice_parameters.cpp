@@ -121,9 +121,9 @@ bool TDevice_Parameters::__write(uint16_t n, int32_t v)
 
 		case 23:    
 			if(v & 1)
-				((TTaskDataIn*)getTaskPtr(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStart);
+				((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStart);
 			else if(v & 2)
-				((TTaskDataIn*)getTaskPtr(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStop);
+				((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStop);
       break;
   }
 #ifdef DEBUG_PARAMETERS_WR
@@ -160,7 +160,7 @@ bool TDevice_Parameters::__read(uint16_t n, int32_t* v)
 		case 22:  *v = Setup3.v[4];						break;
 		
 		case 23:
-			*v = ((TTaskDataIn*)getTaskPtr(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpReadState);
+			*v = ((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpReadState);
 			break;
 	}
 	return true;
