@@ -8,11 +8,12 @@
 #include <port.h>
 #include "config/defines.h"
 #include "tdatabuffer.h"
+#include "comm.h"
 
 //
 class DataService
 {
-	private:
+private:
 	static const uint32_t		MaxSamples = DATA_N;							// макс. количество отсчетов в выходном буфере
 
 	TDataBuffer	**buffers;
@@ -28,6 +29,8 @@ class DataService
 
 	uint32_t	errors;				// число аппаратных ошибок
 
+	uint32_t	loss;					// счетчик отброшенных пакетов
+
 	int32_t		coffset[NUMC];		// коды коррекции смещения
 
 	volatile bool ready;		//  готовность очередного буфера
@@ -39,7 +42,8 @@ class DataService
 		indexMin(iMin),
 		indexMax(iMax),
 		pktMin(pMin),
-		pktMax(pMax)
+		pktMax(pMax),
+		loss(0)
 		{
 			if(acoffset)
 				for(int i=0; i<NUMC; i++)
@@ -73,6 +77,8 @@ class DataService
 
 	// Инкремент счетчика аппаратных ошибок
 	void sigError(void) { errors++; }
+
+	uint32_t getLostPackets(void) { return loss; }
 
 	// Установка в начальное состояние перед пуском измерения.
 	// Внимание: При вызове из конструктора объекта ранее должна быть выполнена
@@ -111,6 +117,8 @@ class DataService
 			index = indexMin;
 			
 		buffers[index]->dataSize = 0; 
+		if(buffers[index]->packetNumber != kPnBufferFree)
+			loss++;
 		buffers[index]->packetNumber = kPnBufferActive;
 		buffers[index]->sync = ts;
 	}

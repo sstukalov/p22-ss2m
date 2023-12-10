@@ -148,19 +148,29 @@ bool TDevice_Parameters::__read(uint16_t n, int32_t* v)
 #endif			
 			return false;
 
-		case 0:		*v = 0x00002209;						break;
-		case 1:		*v = VERSION_N;							break;
+		case 0:		*v = DEVICE_ID;		break;		
+		case 1:		*v = VERSION_N;		break;
 
 		case 2:		*v = Setup1.serialNumber;		break;
-		case 3:		*v = Setup1.address;			break;
+		case 3:		*v = Setup1.address;				break;
 
 		case 19:  *v = R19;										break;
 		case 20:  *v = R20;										break;
 		case 21:  *v = HAL::timestamp;				break;
 		case 22:  *v = Setup3.v[4];						break;
-		
+
+		// управление измерением
 		case 23:
 			*v = ((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpReadState);
+			break;
+
+		case 40:  *v = 0;		break;
+		case 41:  *v = 0;		break;
+		
+		case 42:  
+			*v = 0;
+			for(int i=0; i<ADC_N; i++)
+				*v += dataService[ADC_N].getLostPackets();
 			break;
 	}
 	return true;

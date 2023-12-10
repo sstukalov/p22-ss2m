@@ -7,21 +7,8 @@
 #include <dataio_app_const.h>
 #include "config/defines.h"
 #include "tdatabuffer.h"
+#include "data_service.h"
 
-//-----------------------------------------------------------------------------
-//                                Константы 
-//-----------------------------------------------------------------------------
-
-// Информационные значения для TDataBuffer.packetNumber
-const uint16_t kPnBufferFree			= 0;				// буфер свободен
-const uint16_t kPnBufferActive		= 0xFFFF;		// выполняется ввод данных в буфер
-
-// ID типа данных для передачи в сообщении с блоком данных
-const uint16_t kDataMessageId = dataio::MsgApp_DataInt32xBase + 3;
-// Размер одного многоканального отсчета данных, байт
-const uint16_t kDataSizeOfSample = sizeof(int32_t) * 3;
-
-//-----------------------------------------------------------------------------
 
 typedef struct tagDeviceState
 {
@@ -112,14 +99,14 @@ extern TSetup1 Setup1;
 extern TSetup2 Setup2; 
 extern TSetup3 Setup3; 
 
-// Буферы для данных измерения
-extern TDataBuffer	*dataBuffers[DATA_BUFFERS_N];		// ptr буферы данных
 
 extern uint32_t 
 							R19,			// управление отладочной информацией
 							R20,
 							R30;			// состояние операций с EEPROM
 
+extern TDataBuffer* dataBuffers[DATA_BUFFERS_N];
+extern DataService	dataService[ADC_N];
 
 // Инициализация млдуля данных.
 //   - инициализация массива буферов данных

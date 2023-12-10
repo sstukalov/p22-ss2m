@@ -5,6 +5,7 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
+#define DEVICE_ID 0x00220900
 
 //-----------------------------------------------------------------------------
 //                            Soft timers

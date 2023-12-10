@@ -8,25 +8,29 @@ TDeviceState DeviceState;
 uint32_t 	R19,			// управление отладочной информацией
 					R20,			// 
 					R30;			// состояние операций с EEPROM
-				
+
 
 //-----------------------------------------------------------------------------
-//                     Буферы для данных измерения
+//                    Обслуживание ввода данных
 //-----------------------------------------------------------------------------
 
 // Low level buffer
 static uint8_t dbuffer[DATA_BUFFER_SIZE*DATA_BUFFERS_N];
 
-/* TDataBuffer	*dataBuffers[DATA_BUFFERS_N] = 		// ptr буферы данных
+TDataBuffer* dataBuffers[DATA_BUFFERS_N]; 			// ptr буферы данных
+
+#if ADC_N == 1
+	DataService	service[ADC_N] = 
 	{
-		(TDataBuffer*)dbuffer, 
-		(TDataBuffer*)(dbuffer+MAX_DATA_BUFFER_SIZE*1),
-    (TDataBuffer*)(dbuffer+MAX_DATA_BUFFER_SIZE*2), 
-		(TDataBuffer*)(dbuffer+MAX_DATA_BUFFER_SIZE*3)
-	}; */
-
-TDataBuffer	*dataBuffers[DATA_BUFFERS_N]; 			// ptr буферы данных
-
+		DataService(dataBuffers, 0, DATA_BUFFERS_N, ADC1_PKT_MIN, ADC1_PKT_MAX, &R42)
+	};
+#elif ADC_N == 2
+	DataService	dataService[ADC_N] = 
+	{
+		DataService(dataBuffers, 0,                DATA_BUFFERS_N/2-1, ADC1_PKT_MIN, ADC1_PKT_MAX),
+		DataService(dataBuffers, DATA_BUFFERS_N/2, DATA_BUFFERS_N,     ADC2_PKT_MIN, ADC2_PKT_MAX)
+	};
+#endif
 
 //-----------------------------------------------------------------------------
 //                                  Public

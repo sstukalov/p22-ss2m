@@ -17,7 +17,6 @@
 #include "tparameters.h"
 #include "types.h"
 #include "debug.h"
-#include "data_service.h"
 #include "data_buffers_io.h"
 #include "config/defines.h"
 
@@ -25,19 +24,6 @@
 //*****************************************************************************
 //                              Variables
 //*****************************************************************************
-
-#if ADC_N == 1
-	DataService	service[ADC_N] = 
-	{
-		DataService(dataBuffers, 0, DATA_BUFFERS_N, ADC1_PKT_MIN, ADC1_PKT_MAX)
-	};
-#elif ADC_N == 2
-	DataService	service[ADC_N] = 
-	{
-		DataService(dataBuffers, 0,                DATA_BUFFERS_N/2-1, ADC1_PKT_MIN, ADC1_PKT_MAX),
-		DataService(dataBuffers, DATA_BUFFERS_N/2, DATA_BUFFERS_N,     ADC2_PKT_MIN, ADC2_PKT_MAX)
-	};
-#endif
 
 bool active = false;								// разрешение ввода данных с АЦП
 
@@ -110,11 +96,11 @@ extern "C" void EINT3_IRQHandler(void)
 {
 	LPC_SC->EXTINT = (1 << 3);					// clear EINT3 flag
 
-	readData(&service[0], &HAL::SSP0);
+	readData(&dataService[0], &HAL::SSP0);
 
 	if(HAL::SSP0.rxReady())			// Ошибка синхронизации интерфейса
 	{
-		service[0].sigError();
+		dataService[0].sigError();
 		HAL::SSP0.emptyRxFIFO();
 	}
 
@@ -137,11 +123,11 @@ extern "C" void EINT2_IRQHandler(void)
 {
 	LPC_SC->EXTINT = (1 << 2);					// clear EINT2 flag
 
-	readData(&service[1], &HAL::SSP1);
+	readData(&dataService[1], &HAL::SSP1);
 
 	if(HAL::SSP1.rxReady())			// Ошибка синхронизации интерфейса
 	{
-		service[1].sigError();
+		dataService[1].sigError();
 		HAL::SSP1.emptyRxFIFO();
 	}
 
@@ -283,10 +269,7 @@ void TTaskDataIn::process(void)
 #endif
 			
 				for(int i=0; i<ADC_N; i++)
-				{
-					service[i].reset();
-//					data_buffers_io::handleBufferLock(service[i].getIndex());
-				}
+					dataService[i].reset();
 
 				::active = true;
 
@@ -301,13 +284,13 @@ void TTaskDataIn::process(void)
 		// Ввод данных
 		case stDataIn:							
 			for(int i=0; i<ADC_N; i++)
-				if(service[i].isOutBufferReady())
+				if(dataService[i].isOutBufferReady())
 				{
 #ifdef DEBUG_ADC_CONTROL				
-					putdw(now); puts(" data"); putd(i); putc(' ');   putl(service[i].getOutIndex()); putc('\n');
+					putdw(now); puts(" data"); putd(i); putc(' ');   putl(dataService[i].getOutIndex()); putc('\n');
 #endif
-					sendMessage(grpData, msgDataBufferReady, service[i].getOutIndex());
-					service[i].clearReady();
+					sendMessage(grpData, msgDataBufferReady, dataService[i].getOutIndex());
+					dataService[i].clearReady();
 				}
 			break;
 	}                   
