@@ -138,7 +138,7 @@ extern "C" void EINT1_IRQHandler(void)
 	LPC_SC->EXTINT = (1 << 1);					// clear EINT1 flag
 
 	// При длительности импульса в допустимых пределах - отработать синхронизацию
-//	if(HAL::extSyncTimer >= EXT_SYNC_MIN_T  &&  HAL::extSyncTimer <= EXT_SYNC_MIN_T)
+	if(HAL::extSyncTimer >= EXT_SYNC_MIN_T  &&  HAL::extSyncTimer <= EXT_SYNC_MAX_T)
 	{
 		HAL::timestamp = 0;				// сбросить timestamp
 		HAL::extSyncFlag = true;	// установить флаг выполнения ExtSync
