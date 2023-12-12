@@ -20,9 +20,9 @@ static uint8_t dbuffer[DATA_BUFFER_SIZE*DATA_BUFFERS_N];
 TDataBuffer* dataBuffers[DATA_BUFFERS_N]; 			// ptr буферы данных
 
 #if ADC_N == 1
-	DataService	service[ADC_N] = 
+	DataService	dataService[ADC_N] = 
 	{
-		DataService(dataBuffers, 0, DATA_BUFFERS_N, ADC1_PKT_MIN, ADC1_PKT_MAX, &R42)
+		DataService(dataBuffers, 0, DATA_BUFFERS_N, ADC1_PKT_MIN, ADC1_PKT_MAX)
 	};
 #elif ADC_N == 2
 	DataService	dataService[ADC_N] = 

@@ -28,6 +28,9 @@
 bool active = false;								// разрешение ввода данных с АЦП
 
 #ifdef DEBUG_SIMULATE_DATA		
+#define SIM_DATA_MAX		 10000
+#define SIM_DATA_MIN		-10000
+
 static int32_t simData = 0;					// имитация данных АЦП
 #endif
 
@@ -74,6 +77,8 @@ inline void readData(DataService *service, HAL::SSP *ssp)
 			dataBuffers[service->getIndex()]->write(simData + 100*i);
 
 		simData++;
+		if(simData >= SIM_DATA_MAX)
+			simData = SIM_DATA_MIN;
 #endif
 
 		if(service->isBufferDone())			// буфер заполнен, переход к следующему
@@ -82,9 +87,6 @@ inline void readData(DataService *service, HAL::SSP *ssp)
 			service->nextBuffer(HAL::timestamp);
 //			data_buffers::handleBufferLock(service->getIndex());
 
-#ifdef DEBUG_SIMULATE_DATA		
-			simData = 0;
-#endif			
 		}
 	}
   return;
@@ -278,6 +280,9 @@ void TTaskDataIn::process(void)
 #ifdef DEBUG_ADC_CONTROL				
 				puts("ADC control ->stDataIn\n");
 #endif
+#ifndef NDEBUG			
+				putdw(now); puts(" ADC start\n");
+#endif			
 			}
 			break;    
 			

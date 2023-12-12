@@ -45,7 +45,7 @@ void processConsoleInput(void)
 
 	if(sp)
 	{         
-		switch(command)
+		switch(cparse(UCommands, sp))
 		{
 			default: break;
 

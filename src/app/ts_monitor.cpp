@@ -5,8 +5,7 @@
 #include "hal.h"
 #include "taskdef.h"
 #include "tasks.h"
-//#include "tparameters.h"
-//#include "types.h"
+#include "debug.h"
 
 //
 void TTaskMonitor::activate(void)
@@ -42,6 +41,11 @@ void TTaskMonitor::process(void)
 
 		// При сбросе таймера синхронизации перезапустить измерение
 		if(HAL::timestamp == 0)
+		{
 			((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStart);
+#ifndef NDEBUG			
+			putdw(now); puts(" Ext SYNC\n");
+#endif			
+		}
 	}
 }

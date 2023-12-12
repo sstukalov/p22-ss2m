@@ -9,6 +9,7 @@
 #include "setup.h"  
 #include "protocol.h"  
 #include "periphery/eeprom1.h"
+#include "debug.h"  
 	
 void loadSetup(void);
 
@@ -44,11 +45,15 @@ void TTaskInit::process(void)
 		case 0:
 			initParameters();             
 	
-			// @@
-			Setup1.address	= PROTOCOL_DEFAULT_ADDRESS;
-//			loadSetup();
+			Setup1.serialNumber = DEFAULT_SERIAL_N;
+			Setup1.address			= PROTOCOL_DEFAULT_ADDRESS;
+			Setup3.v[4] 				= ADC_FD_DEFAULT;
+// @@			loadSetup();
 			
-			puts("S/N:"); putd(Setup1.serialNumber); puts("  address:"); putd(Setup1.address); putc('\n');
+			puts("s/n:"); putd(Setup1.serialNumber); 
+			puts("  address:"); putd(Setup1.address); 
+			puts("  ADC Fd:");  putd(Setup3.v[4]); 
+			putc('\n');
   		
 			Parameters.write(22, Setup3.v[4]); 		// установить тактовую частоту АЦП
 			
@@ -77,8 +82,6 @@ void TTaskInit::process(void)
 //
 void loadSetup(void)
 {
-	Setup1.address	= PROTOCOL_DEFAULT_ADDRESS;
-
 	puts("Init EEPROM: ");
 	switch(initEEPROM())		// также выполняет инициализацию i2c
 	{
