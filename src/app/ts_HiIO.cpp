@@ -89,7 +89,7 @@ void TTaskHiIO::process(void)
                 for(int i=0; i<3 &&  data.index<dataBuffers[data.buffer]->dataSize; i++, data.index+=3)
                 {
 //                    putd(data.buffer); putc(';');
-                    putd(dataBuffers[data.buffer]->packetNumber); putc(';');
+//                    putd(dataBuffers[data.buffer]->packetNumber); putc(';');
 //                    putd(data.index);  putc(';');
                     putl(p[data.index + 0]);     putc(';');
                     putl(p[data.index + 1]); putc(';');

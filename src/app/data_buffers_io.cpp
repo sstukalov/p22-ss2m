@@ -33,6 +33,18 @@ TDataBuffer* getFrontBuffer(void)
 }
 
 
+// Определение наличия заполненного буфера
+//
+// Возвращает true, если есть хотя бы один заполненный буфер.
+bool isFullBuffer(void)
+{
+	for(auto buffer : dataBuffers)
+		if(buffer->packetNumber != kPnBufferFree  &&  buffer->packetNumber != kPnBufferActive)
+			return true;
+	return false;
+}
+
+
 // Возвращает буфер с указанным packetNumber. Если буфер не найден, возвращает nullptr.
 TDataBuffer* getBuffer(uint16_t pn)
 {
@@ -98,7 +110,8 @@ void handleMsgDataAcknowledge(dataio::TMsgAppDataAcknowledge* msg)
 // return		  rcNoData, rcIsFullBuffer
 rc_t getDataReadyInfo(void)
 {
-	return getFrontBuffer() == nullptr ? rcNoData : rcIsFullBuffer;
+//	return getFrontBuffer() == nullptr ? rcNoData : rcIsFullBuffer;
+	return isFullBuffer() ? rcIsFullBuffer : rcNoData;
 }
 
 
