@@ -49,8 +49,9 @@ PinOut	pASync2(ASYNC2_BASE, ASYNC2_BIT, true, 1);					// АЦП2:SYNC
 #endif
 
 #ifdef UART2_AS_EXT_SYNC
-// При использовании UART2 как входа синхронизации, выход Txd2 установить в 0
-PinOut	pTxd2(TXD2_BASE, TXD2_BIT, true, 0);
+PinOut	pTxd2(TXD2_BASE, TXD2_BIT, true, 0),			// RS485-2 TXD
+				pDE2( DE2_BASE,  DE2_BIT,  true, 0);			// RS485-2 DE
+
 Pin			pExtSync(EXTSYNC_BASE, EXTSYNC_BIT);			// ExtSync input
 #endif	
 
@@ -74,7 +75,7 @@ volatile bool	extSyncFlag = false;
 
 
 #ifdef UART2_AS_EXT_SYNC
-uint32_t	extSyncTimer;					// отсчет дительности активного уровня сигнала внешней синхронизации
+volatile uint32_t	extSyncTimer;					// отсчет дительности активного уровня сигнала внешней синхронизации
 #endif  
 
 //T_LPC1xxx_RTC 	RTC;
@@ -120,13 +121,7 @@ inline void processExtSync(void)
 //
 extern "C" void SysTick_Handler(void)
 {
-	//		static uint16_t tmscnt=0;
 	HAL::ticks++;
-	/*  	if(++tmscnt == 1000/TICKS_US)
-		{
-			HAL::timestamp++;
-			tmscnt = 0;
-		}  */
 	HAL::timestamp++;
 	tickHook();
 	processExtSync();
@@ -143,7 +138,7 @@ extern "C" void EINT1_IRQHandler(void)
 	LPC_SC->EXTINT = (1 << 1);					// clear EINT1 flag
 
 	// При длительности импульса в допустимых пределах - отработать синхронизацию
-	if(HAL::extSyncTimer >= EXT_SYNC_MIN_T  &&  HAL::extSyncTimer <= EXT_SYNC_MIN_T)
+//	if(HAL::extSyncTimer >= EXT_SYNC_MIN_T  &&  HAL::extSyncTimer <= EXT_SYNC_MIN_T)
 	{
 		HAL::timestamp = 0;				// сбросить timestamp
 		HAL::extSyncFlag = true;	// установить флаг выполнения ExtSync

@@ -39,13 +39,10 @@ void TTaskMonitor::process(void)
 	{
 		HAL::clearExtSyncFlag();
 
-		// При сбросе таймера синхронизации перезапустить измерение
-		if(HAL::timestamp == 0)
-		{
-			((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStart);
+		// перезапустить измерение
+		((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStart);
 #ifndef NDEBUG			
-			putdw(now); puts(" Ext SYNC\n");
+		putdw(now); puts(" Ext SYNC\n");
 #endif			
-		}
 	}
 }

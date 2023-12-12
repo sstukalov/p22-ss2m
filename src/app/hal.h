@@ -27,11 +27,11 @@
 #define  now      TICKS
 #define  TICKS		(HAL::ticks)
 
-#define TICKS_US					 100UL		// период тика, мкс
-#define CLCK_T					 10000UL		// ticks per second
+#define TICKS_US					1000UL		// период тика, мкс
+#define CLCK_T					  1000UL		// ticks per second
 //#define MS_TO_TICKS(ms)		(((unsigned long)(ms))*1000UL/TICK_US)
-#define MS_TO_TICKS(ms)		((uint32_t)(ms)*10)
-#define TICKS_TO_MS(t)		(t/10)
+#define MS_TO_TICKS(ms)		((uint32_t)(ms)*1)
+#define TICKS_TO_MS(t)		(t/1)
 
 //*****************************************************************************
 namespace HAL 
