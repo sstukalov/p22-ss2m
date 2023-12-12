@@ -39,7 +39,7 @@
 // размер буферов приема/передачи
 #define UART0_TX_BUFFER_SIZE		 128      // RS232
 #define UART0_RX_BUFFER_SIZE		  64
-#define UART1_TX_BUFFER_SIZE		 512      // RS485 основной
+#define UART1_TX_BUFFER_SIZE		1024      // RS485 основной
 #define UART1_RX_BUFFER_SIZE		 128
 #define UART2_TX_BUFFER_SIZE		 128
 #define UART2_RX_BUFFER_SIZE		 128
