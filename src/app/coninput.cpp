@@ -25,7 +25,7 @@ const char
 
 // обрабатываемые команды
 const char* const UCommands =
-	"?\\reset\\eepgh\\eepdh\\setv\\set\\setx\\setwr\\out\\r\\w";
+	"?\\reset\\setv\\set\\setx\\setwr\\offs1\\offs2\\out\\r\\w";
 	
 // параметры для processConsoleOutput()
 static uint32_t out=0, outp0=0, outp1=0, outp2=0;
@@ -61,111 +61,87 @@ void processConsoleInput(void)
 			case 1:									// "reset"
 				HAL::reset();
 
-			// вывод handles для всех страниц eeprom
-			case 2:									// "eepgh"
-				for(i=i1=0; i1>=0; i++)
-				{
-					HAL::strobeWDT();
-					i1=EEPROM_GetPgHandle(i);
-					if(i1!=-1 /*&& i1!=0xff*/)	
-					{
-						puts("page:"); putd(i); puts(" handle:"); putwx(i1); puts("\n");
-					}              
-					else i1 = -1;
-				}
+			// вывод значений из Setup
+			case 2:									// "setv"
+				puts("\n");
+				printSetup();
 				puts(">");
 				break;
 
-			// удаление handle из eeprom
-			case 3:									// "eepdh"
-				if(sscanf(sp,"eepdh %x", &i)>0)
-				{
-					switch(EEPROM_DeleteHandle(i))
-					{
-						default:	sp=(char*)UNKNOWN_RC;		break;
-
-						case 1:
-							sp = (char*)"deleted\n";
-  						HAL::startEepromWrite();
-							break;
-
-						case 0:		sp = (char*)"no such handle\n";	break;
-						case -1:	sp = (char*)WR_NOTCOMP;		break;
-					}
-					puts("\nhandle #"); putd(i); puts(" : "); puts(sp);
-					puts(">");
-				}
-//				else puts("?\r>");
-				break;
-
-			// вывод значений из Setup
-			case 4:									// "setv"
-				puts("\n");
-/*				if(sscanf(sp, " setv %d", &i)==1 && i<SETUP_NUM_ITEMS)
-				{
-					for(i1=0; i1<Setup[i]->nitems(); i1++)
-					{
-						putd(i1); puts(i1<10 ? "  " : " ");	// индекс
-						puts(Setup[i]->name(i1));						// имя параметра
-						putl(Setup[i]->get(i1));						// значение
-						puts("  0x");
-						putdwx(Setup[i]->get(i1));					// значение hex
-						puts("\n");
-					}
-					puts(">");
-				}
-				else puts("?\n>"); */
-				break;
-
 			// установка значения отдельного элемента из Setup
-			case 5:									// "set"
+			case 3:									// "set"
 				puts("\n");
-/*				if(sscanf(sp, " set %d %d %d", &i, &i1, &i2)==3 && i<SETUP_NUM_ITEMS)
+				if(sscanf(sp, " set %d %d", &i, &i1) == 2  &&  i < TSetup::kNumItems)
 				{        
-					putd(i1); puts(i1<10 ? "  " : " ");	// индекс
-					puts(Setup[i]->name(i1));						// имя параметра
-					putl(Setup[i]->set(i1, i2));				// значение
+					switch(i)
+					{
+						case 0:		setup.serialNumber = i1;	break;
+						case 1:		setup.address = i1;				break;
+						case 2:		setup.fd = i1;						break;
+						case 3:		setup.offset[0] = i1;			break;
+						case 4:		setup.offset[1] = i1;			break;
+						case 5:		setup.offset[2] = i1;			break;
+						case 6:		setup.offset[3] = i1;			break;
+						case 7:		setup.offset[4] = i1;			break;
+						case 8:		setup.offset[5] = i1;			break;
+					}
 					puts("\n>");
 				}
-				else puts("?\n>"); */
+				else puts("?\n>");
 				break;
 
 			// установка значения отдельного элемента из Setup - hex format
-			case 6:									// "setx"
+			case 4:									// "setx"
 				puts("\n");
 /*				if(sscanf(sp, " setx %d %d %x", &i, &i1, &i2)==3 && i<SETUP_NUM_ITEMS)
 				{        
-					putd(i1); puts(i1<10 ? "  " : " ");	// индекс
-					puts(Setup[i]->name(i1));						// имя параметра
-					putl(Setup[i]->set(i1, i2));				// значение
-					puts("  (0x"); putdwx(Setup[i]->get(i1));
-					puts(")\n>");
 				}
 				else puts("?\n>"); */
 				break;
 
-			// запись Setup в EEPROM
-			case 7:								// "setwr"
+			// сохранение Setup
+			case 5:								// "setwr"
+				puts("\nsave setup.. ");
+				if(saveSetup() == 0)
+					puts("Ok\n>");
+				else
+					puts("error\n>");
+				break;
+
+			// установка значений offset по каналам 1 2 3
+			// формат:
+			// "offs1 <v0> <v1> <v2>"
+			// v0 v1 v2 - смещение по каналам АЦП 1 2 3, МЗР
+			case 6:									// "offs1"
 				puts("\n");
-/*				if(sscanf(sp, " setwr %d", &i)==1 && i<SETUP_NUM_ITEMS)
-				{				
-  				switch(writeEEPROM(i+1, Setup[i]->data(), Setup[i]->size()))
-  				{
-  					default:	sp=(char*)UNKNOWN_RC;	break;
-  					
-  					case 1:
-  						sp=(char*)WR_START;		
-  						HAL::startEepromWrite();
-							break;           
-							
-  					case 0:		sp=(char*)WR_NOTCOMP;	break;
-  					case -1:	sp=(char*)DEV_NOTRDY;	break;
-  					case -2:	sp=(char*)NOROOM;			break;
-  					case -3:	sp=(char*)NOHNDLS;		break;
-  				}
-  				puts(sp); puts("\n>");
-  			}
-				else puts("?\n>"); */
+				if(sscanf(sp, " offs1 %d %d %d", &i, &i1, &i2) == 3)
+				{        
+					setup.offset[0] = i;
+					setup.offset[1] = i1;
+					setup.offset[2] = i2;
+					puts("\n");
+					putl(setup.offset[0]); putc(' ');
+					putl(setup.offset[1]); putc(' ');
+					putl(setup.offset[2]);
+					puts("\n>");
+				}
+				else puts("?\n>");
+				break;
+
+			case 7:									// "offs2"
+				puts("\n");
+				if(sscanf(sp, " offs2 %d %d %d", &i, &i1, &i2) == 3)
+				{        
+					setup.offset[3] = i;
+					setup.offset[4] = i1;
+					setup.offset[5] = i2;
+					puts("\n");
+					putl(setup.offset[3]); putc(' ');
+					putl(setup.offset[4]); putc(' ');
+					putl(setup.offset[5]);
+					puts("\n>");
+				}
+				else puts("?\n>");
 				break;
 
 			case 8:									// "out"
@@ -236,52 +212,4 @@ static bool processCmd_Write(char *s)
 //
 void processConsoleOutput(void)
 {
-/*	static uint32_t ticks=0;
-	
-	if(out == 0) return;
-		
-	if(HAL::difftime(ticks, NOW) >= MS_TO_TICKS(500))
-	{
-		ticks = NOW;                
-		if(out == 1)		// вывод значений I Mean и RMS в кодах АЦП 
-		{
-			puts("mean;"); putw(adcSum[0].mean); putc(';'); putw(adcSum[1].mean); putc(';'); putw(adcSum[2].mean); putc(';');
-			puts("rms;");  putw(adcSum[0].rms);  putc(';'); putw(adcSum[1].rms);  putc(';'); putw(adcSum[2].rms);  putc('\n');
-		}
-		if(out == 2)		// вывод значений Irms [мА] по трем группам
-		{
-			putw(rms[0]);  putc(';'); putw(rms[1]); putc(';'); putw(rms[2]);  putc('\n');
-		}	
-		if(out == 3)		// вывод битовых флагов ОС
-		{      
-			for(uint16_t i=DO_NUMBER; i; i--)
-				putc(dOutsState & (1<<(i-1)) ? '1' : '0');
-			putc('\n');
-		}	
-	}*/
-	static uint32_t ticks=0;
-	
-	if(out == 0) return; 
-	else if(HAL::difftime(ticks, NOW) >= MS_TO_TICKS(1000))
-	{
-		ticks = NOW;                
-		if(out == 1)	
-		{
-      putc('\n');
-		}
-		else if(out == 2)
-		{
-/*			putdw(dataTicks);	putc(';');
-			putdw(dataCnt);	putc(';');
-			putl(outData[0]);	putc(';');
-			putl(outData[1]);	putc(';');
-			putl(outData[2]);
-			if(dataInErrors)
-			{                 
-				putc(';');
-				putl(dataInErrors);
-			}
-			putc('\n'); */
-		} 
-	}
 }

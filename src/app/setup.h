@@ -4,7 +4,9 @@
 #define SETUP_H
 
 typedef struct tagSetup
-{         
+{ 
+	static const uint16_t kNumItems = 9;		// число элементов структуры
+
 	int32_t		offset[6];			
 	uint16_t  serialNumber,			// S/N
 						address,					// Net address
