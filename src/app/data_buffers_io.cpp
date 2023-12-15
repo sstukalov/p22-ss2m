@@ -76,7 +76,7 @@ rc_t handleMsgRequestData(dataio::TMsgAppTypeHeader* msg)
 	m.id							= dataio::MsgAppType;
   m.sequenceNumber	= msg->sequenceNumber;
   m.type            = kDataMessageId;
-  m.dataSize				= p->getServiceInfoSize() + p->dataSize;
+  m.dataSize				= p->getServiceInfoSize() + p->dataSize * sizeof(int32_t);
 
 	if(protocol::addMessage(reinterpret_cast<uint8_t*>(&m), reinterpret_cast<uint8_t*>(p)) == dataio::rcOk)
 		return rcOk;
