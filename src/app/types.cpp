@@ -1,6 +1,7 @@
 // types.cpp
 
 #include "types.h"
+#include "setup.h"
 #include "debug.h"
 
 TDeviceState deviceState;
@@ -27,8 +28,8 @@ TDataBuffer* dataBuffers[DATA_BUFFERS_N]; 			// ptr буферы данных
 #elif ADC_N == 2
 	DataService	dataService[ADC_N] = 
 	{
-		DataService(dataBuffers, 0,                DATA_BUFFERS_N/2-1, ADC1_PKT_MIN, ADC1_PKT_MAX),
-		DataService(dataBuffers, DATA_BUFFERS_N/2, DATA_BUFFERS_N,     ADC2_PKT_MIN, ADC2_PKT_MAX)
+		DataService(dataBuffers, 0,                DATA_BUFFERS_N/2-1, ADC1_PKT_MIN, ADC1_PKT_MAX, setup.getOffsetN1()),
+		DataService(dataBuffers, DATA_BUFFERS_N/2, DATA_BUFFERS_N,     ADC2_PKT_MIN, ADC2_PKT_MAX, setup.getOffsetN2())
 	};
 #endif
 

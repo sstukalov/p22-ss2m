@@ -114,7 +114,7 @@
 //#define UART2_AS_RS485                // RS485-2
 
 #if defined(UART2_AS_EXT_SYNC) && defined(UART2_AS_RS485)
-  #error "UART2_AS_EXT_SYNC and UART2_AS_RS485  both defined!"
+  #error "UART2_AS_EXT_SYNC and UART2_AS_RS485 together defined!"
 #endif
 
 #define EXT_SYNC_ACTIVE_LEVEL   1       // активный уровень сигнала синхронизации

@@ -13,6 +13,12 @@ typedef struct tagSetup
 						fd;								// ADC Fd
 	uint16_t	reserved;
 	uint16_t	crc16;	
+
+	// Массив offset[] для каналов 1 2 3
+	int32_t* getOffsetN1(void) { return offset; }
+
+	// Массив offset[] для каналов 4 5 6
+	int32_t* getOffsetN2(void) { return &offset[3]; }
 } TSetup;
 
 extern TSetup setup;
