@@ -71,6 +71,9 @@ void TTaskInit::process(void)
 	    supervisor.activateTask(task_Monitor);
 			supervisor.activateTask(task_HiIO);
 	    supervisor.activateTask(task_DataIn);		
+
+			Parameters.write(23, kCmdMeasStart);		// пуск измерения
+
 #ifdef DEBUG_INIT     
 			puts("tsInit end\n");
 #endif

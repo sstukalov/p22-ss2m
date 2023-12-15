@@ -121,9 +121,9 @@ bool TDevice_Parameters::__write(uint16_t n, int32_t v)
       break;
 
 		case 23:    
-			if(v & 1)
+			if(v == kCmdMeasStart)
 				((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStart);
-			else if(v & 2)
+			else if(v == kCmdMeasStop)
 				((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStop);
       break;
   }

@@ -9,6 +9,10 @@
 const uint16_t kPnBufferFree			= 0;				// буфер свободен
 const uint16_t kPnBufferActive		= 0xFFFF;		// выполн€етс€ ввод данных в буфер
 
+//  оманды управлени€ измерением дл€ записи в R23
+const uint16_t kCmdMeasStart      = 1;        // пуск измерени€
+const uint16_t kCmdMeasStop       = 2;        // останов измерени€
+
 // ID типа данных дл€ передачи в сообщении с блоком данных
 const uint16_t kDataMessageId = dataio::MsgApp_DataInt32xBase + 3;
 
