@@ -393,6 +393,11 @@
               <FileType>1</FileType>
               <FilePath>.\src\lpc\i2c.c</FilePath>
             </File>
+            <File>
+              <FileName>iap.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\src\lpc\iap.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

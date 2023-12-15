@@ -1,148 +1,74 @@
 // setup.cpp
+//
+// Хранение setup в FLASH МК
 
+#include <string.h>
+
+#include <port.h>
+#include <iap.h>
+#include <crc16.h>
+#include <putx.h>
+#include "hal.h"
 #include "setup.h"
 
-//*****************************************************************************
+TSetup		setup;
 
-TSetup1		Setup1;
-TSetup2		Setup2;
-TSetup3 Setup3; 
-                      
-                      
-static TudSystemSetup		s0(&Setup1);
-static TudSetupMeas			s1(&Setup2);
-static TudSetupIP				s2(&Setup3);
+static const uint32_t kSetupAddress = 0x00078000;		// адрес хранения setup в FLASH
+static const uint32_t kSetupSector  = 29;						// номер сектора FLASH
 
-TUnifiedData *Setup[SETUP_NUM_ITEMS] = {&s0, &s1, &s2};
-		
-//*****************************************************************************
-
-static const char* const namesSetup1[SETUP1_ITEMS]=
-{                  
-	"Serial Number :",
-	"Net Address   :", 
-	"MAC Lo        :",
-	"MAC Hi        :",
-	"p0 ","p1 "
-};
-
-
-static const char* const namesSetup2[SETUP2_ITEMS]=
-{                  
-	"CC 0     :",
-	"CC 1     :",
-	"CC 2     :",
-	"acc X    :",
-	"acc Y    :",
-	"acc Z    :",
-	"offset 0 :",
-	"offset 1 :",
-	"offset 2 :",
-	"v9  ", "v10 ","v11 ","v12 ","v13 ","v14 ","v15 "
-};
-
-static const char* const namesSetup3[SETUP3_ITEMS]=
-{                  
-	"IP address  :",
-	"subnet mask :",
-	"gateway     :",
-	"server      :",
-	"ADC Fs (Hz) :",
-	"v5  ","v6  ","v7  ","v8  ","v9  ",
-	"v10 ","v11 ","v12 ","v13 ","v14 ","v15 "
-};
-
-
-//*****************************************************************************
-//											         SystemSetup
-//*****************************************************************************
-
-TudSystemSetup::TudSystemSetup(TSetup1* s) :
-	TUnifiedData(namesSetup1, SETUP1_ITEMS),
-	p(s)
+// return		 0  Ok
+// 					-1  ошибка CRC
+int16_t loadSetup(void)
 {
-}
+	TSetup* p = (reinterpret_cast<TSetup*>(kSetupAddress));
 
-int32_t TudSystemSetup::get(uint16_t index)
-{                   
-	switch(index)
+	if(p->crc16 == calcBlockCRC16i(reinterpret_cast<uint8_t*>(p), sizeof(TSetup)-sizeof(uint16_t), 0xFFFF))
 	{
-		default:	return -1;
-		case 0:		return p->serialNumber;
-		case 1:		return p->address;
-		case 2:		return p->MAC_lo;
-		case 3:		return p->MAC_hi;
-		case 4:		return p->r[0];
-		case 5:		return p->r[1];
+		memcpy(reinterpret_cast<uint8_t*>(&setup), reinterpret_cast<uint8_t*>(kSetupAddress), sizeof(TSetup));
+		return 0;
 	}
-}
-
-int32_t TudSystemSetup::set(uint16_t index, int32_t v)
-{               
-	if(index > 1  &&  index < SETUP1_ITEMS) return p->r[index-2] = v;
-	switch(index)
-	{
-		default:	return -1;
-		case 0:		return p->serialNumber = v;
-		case 1:		return p->address = v;
-		case 2:		return p->MAC_lo;
-		case 3:		return p->MAC_hi;
-		case 4:		return p->r[0];
-		case 5:		return p->r[1];
-	}         
+	else 
+		return -1;
 }
 
 
-//*****************************************************************************
-//		
-//*****************************************************************************
-
-TudSetupMeas::TudSetupMeas(TSetup2* s) :
-	TUnifiedData(namesSetup2, SETUP2_ITEMS),
-	p(s)
+// return		 0  Ok
+// 					-1  ошибка записи в FLASH
+int16_t saveSetup(void)
 {
+	uint8_t buffer[256];
+
+	setup.crc16 = calcBlockCRC16i(reinterpret_cast<uint8_t*>(&setup), sizeof(TSetup)-sizeof(uint16_t), 0xFFFF);
+	memcpy(buffer, reinterpret_cast<uint8_t*>(&setup), sizeof(TSetup));
+
+  disable();
+  uint32_t rc = IAP_PrepareSec(kSetupSector, kSetupSector);
+  if(rc == IAP_STA_CMD_SUCCESS)
+    rc = IAP_EraseSec(kSetupSector, kSetupSector);
+  enable(); 
+
+	if(rc != IAP_STA_CMD_SUCCESS) return -1;
+
+  disable();
+  rc = IAP_PrepareSec(kSetupSector, kSetupSector);
+  if(rc == IAP_STA_CMD_SUCCESS)
+    rc = IAP_CopyRAMToFlash(kSetupAddress, reinterpret_cast<long>(buffer), 256);
+  enable(); 
+
+  return rc == IAP_STA_CMD_SUCCESS ? 0 : -1;
 }
 
-int32_t TudSetupMeas::get(uint16_t index)
-{                   
-	if(index < SETUP2_ITEMS) return p->v[index];
-	switch(index)
-	{
-		default:	return -1;
-	}                     
-}                       
-                        
-int32_t TudSetupMeas::set(uint16_t index, int32_t v)
-{                       
-	if(index < SETUP2_ITEMS) return p->v[index] = v;
-	switch(index)
-	{
-		default:	return -1;
-	}         
-}
 
-//*****************************************************************************
-
-TudSetupIP::TudSetupIP(TSetup3* s) :
-	TUnifiedData(namesSetup3, SETUP3_ITEMS),
-	p(s)
+//
+void printSetup(void)
 {
+	puts(" s/n: "); 				putw(setup.serialNumber);
+	puts("\n address: "); 	putw(setup.address);
+	puts("\n fd: "); 				putw(setup.fd);
+	puts("\n offset[0] [1] [2]: "); 
+	putl(setup.offset[0]); putc(' '); putl(setup.offset[1]); putc(' '); putl(setup.offset[2]);
+	puts("\n offset[3] [4] [5]: "); 
+	putl(setup.offset[3]); putc(' '); putl(setup.offset[4]); putc(' '); putl(setup.offset[5]); 
+	putc('\n');
 }
 
-int32_t TudSetupIP::get(uint16_t index)
-{                   
-	if(index < SETUP3_ITEMS) return p->v[index];
-	switch(index)
-	{
-		default:	return -1;
-	}                     
-}                       
-                        
-int32_t TudSetupIP::set(uint16_t index, int32_t v)
-{                       
-	if(index < SETUP3_ITEMS) return p->v[index] = v;
-	switch(index)
-	{
-		default:	return -1;
-	}         
-}

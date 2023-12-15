@@ -101,7 +101,7 @@ void processConsoleInput(void)
 			// вывод значений из Setup
 			case 4:									// "setv"
 				puts("\n");
-				if(sscanf(sp, " setv %d", &i)==1 && i<SETUP_NUM_ITEMS)
+/*				if(sscanf(sp, " setv %d", &i)==1 && i<SETUP_NUM_ITEMS)
 				{
 					for(i1=0; i1<Setup[i]->nitems(); i1++)
 					{
@@ -114,26 +114,26 @@ void processConsoleInput(void)
 					}
 					puts(">");
 				}
-				else puts("?\n>");
+				else puts("?\n>"); */
 				break;
 
 			// установка значения отдельного элемента из Setup
 			case 5:									// "set"
 				puts("\n");
-				if(sscanf(sp, " set %d %d %d", &i, &i1, &i2)==3 && i<SETUP_NUM_ITEMS)
+/*				if(sscanf(sp, " set %d %d %d", &i, &i1, &i2)==3 && i<SETUP_NUM_ITEMS)
 				{        
 					putd(i1); puts(i1<10 ? "  " : " ");	// индекс
 					puts(Setup[i]->name(i1));						// имя параметра
 					putl(Setup[i]->set(i1, i2));				// значение
 					puts("\n>");
 				}
-				else puts("?\n>");
+				else puts("?\n>"); */
 				break;
 
 			// установка значения отдельного элемента из Setup - hex format
 			case 6:									// "setx"
 				puts("\n");
-				if(sscanf(sp, " setx %d %d %x", &i, &i1, &i2)==3 && i<SETUP_NUM_ITEMS)
+/*				if(sscanf(sp, " setx %d %d %x", &i, &i1, &i2)==3 && i<SETUP_NUM_ITEMS)
 				{        
 					putd(i1); puts(i1<10 ? "  " : " ");	// индекс
 					puts(Setup[i]->name(i1));						// имя параметра
@@ -141,13 +141,13 @@ void processConsoleInput(void)
 					puts("  (0x"); putdwx(Setup[i]->get(i1));
 					puts(")\n>");
 				}
-				else puts("?\n>");
+				else puts("?\n>"); */
 				break;
 
 			// запись Setup в EEPROM
 			case 7:								// "setwr"
 				puts("\n");
-				if(sscanf(sp, " setwr %d", &i)==1 && i<SETUP_NUM_ITEMS)
+/*				if(sscanf(sp, " setwr %d", &i)==1 && i<SETUP_NUM_ITEMS)
 				{				
   				switch(writeEEPROM(i+1, Setup[i]->data(), Setup[i]->size()))
   				{
@@ -165,7 +165,7 @@ void processConsoleInput(void)
   				}
   				puts(sp); puts("\n>");
   			}
-				else puts("?\n>");
+				else puts("?\n>"); */
 				break;
 
 			case 8:									// "out"

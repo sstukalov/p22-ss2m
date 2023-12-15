@@ -64,6 +64,7 @@
 #include "tparameters.h"
 #include "version.h" 
 #include "types.h"
+#include "setup.h"
 #include "tasks.h"
 #include "taskdef.h"
 
@@ -89,11 +90,11 @@ bool TDevice_Parameters::__write(uint16_t n, int32_t v)
 	{
 		default: return false;
 		case 2:
-			Setup1.serialNumber = v;
+			setup.serialNumber = v;
       break;
 			
 		case 3:
-			Setup1.address = v;
+			setup.address = v;
       break;
 
 		case 11: 
@@ -114,9 +115,9 @@ bool TDevice_Parameters::__write(uint16_t n, int32_t v)
 
 		case 22:
 			HAL::timer1Stop();
-			Setup3.v[4] = HAL::timer1SetF(v*ADC_FCLK_SCALE)/ADC_FCLK_SCALE;
+			setup.fd = HAL::timer1SetF(v*ADC_FCLK_SCALE)/ADC_FCLK_SCALE;
 			HAL::timer1Start();
-			puts("set ADC Fd:"); putdw(Setup3.v[4]); puts(" Hz\n");
+			puts("set ADC Fd:"); putdw(setup.fd); puts(" Hz\n");
       break;
 
 		case 23:    
@@ -151,13 +152,13 @@ bool TDevice_Parameters::__read(uint16_t n, int32_t* v)
 		case 0:		*v = DEVICE_ID;		break;		
 		case 1:		*v = VERSION_N;		break;
 
-		case 2:		*v = Setup1.serialNumber;		break;
-		case 3:		*v = Setup1.address;				break;
+		case 2:		*v = setup.serialNumber;		break;
+		case 3:		*v = setup.address;				break;
 
 		case 19:  *v = R19;										break;
 		case 20:  *v = R20;										break;
 		case 21:  *v = HAL::timestamp;				break;
-		case 22:  *v = Setup3.v[4];						break;
+		case 22:  *v = setup.fd;						break;
 
 		// управление измерением
 		case 23:

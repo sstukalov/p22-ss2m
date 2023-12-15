@@ -3,7 +3,7 @@
 #include "types.h"
 #include "debug.h"
 
-TDeviceState DeviceState;
+TDeviceState deviceState;
 
 uint32_t 	R19,			// управление отладочной информацией
 					R20,			// 
@@ -42,6 +42,6 @@ TDataBuffer* dataBuffers[DATA_BUFFERS_N]; 			// ptr буферы данных
 //
 void initData(void)
 {
-	for(int i=0; i<DATA_BUFFERS_N; i++)
-		dataBuffers[i] = (TDataBuffer*)(dbuffer + DATA_BUFFER_SIZE*i);
+	 for(int i=0; i<DATA_BUFFERS_N; i++)
+	 	dataBuffers[i] = (TDataBuffer*)(dbuffer + DATA_BUFFER_SIZE*i);
 }

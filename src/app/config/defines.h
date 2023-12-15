@@ -98,7 +98,7 @@
 
 #define ADC_FD_MIN				 10						// ÏËÌ.  Fd ¿÷œ
 #define ADC_FD_MAX        400						// Ï‡ÍÒ. Fd ¿÷œ
-#define ADC_FD_DEFAULT		 50						// Fd ¿÷œ
+#define ADC_FD_DEFAULT		100						// Fd ¿÷œ
 
 
 //-----------------------------------------------------------------------------
