@@ -200,7 +200,19 @@ uint32_t TTaskDataIn::tsDataInExecute(uint16_t code)
 #endif
 			HAL::setADC_Sync(0);
 			state = stWaitSync;
-			timer = now;                          
+			timer = now;     
+
+/*			// debug - вывод значений коррекции смещения
+			for(int i=0; i<3; i++)
+			{
+				putl(dataService[0].getCOffset(i)); putc(' ');
+			}
+			putc('\n');
+			for(int i=0; i<3; i++)
+			{
+				putl(dataService[1].getCOffset(i)); putc(' ');
+			}
+			putc('\n'); */
 			break;
 
 		case kOpMeasStop:

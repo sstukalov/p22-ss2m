@@ -22,8 +22,7 @@ struct
 enum
 {
     StIdle,
-    StOutSamples,        // вывод значений отсчетов
-    StOutAverage         // вывод средних значений по блоку данных
+    StOutSamples        // вывод значений отсчетов
 };
 
 
@@ -55,21 +54,42 @@ void TTaskHiIO::handleEvent(TCMessage* msg)
         // одно за другим, и параметры для вывода фиксируются по последнему.
         case msgDataBufferReady:
 #ifdef DEBUG_ADC_DATA
-            putdw(now);
-            puts(" data n:");   putl(msg->Param1);
-            puts(" p:");        putw(dataBuffers[msg->Param1]->packetNumber);
-            puts(" sz:");       putw(dataBuffers[msg->Param1]->dataSize);
-            putc('\n');
+            if(R19 & 1)
+            {
+                putdw(now);
+                puts(" data n:");   putl(msg->Param1);
+                puts(" p:");        putw(dataBuffers[msg->Param1]->packetNumber);
+                puts(" sz:");       putw(dataBuffers[msg->Param1]->dataSize);
+                putc('\n');
+            }
 #endif
 #ifdef DEBUG_ADC_SAMPLES
-            data.index = 0;
-            data.buffer = msg->Param1;
-            state = StOutSamples;
+            if(R19 & 4)
+            {
+                data.index = 0;
+                data.buffer = msg->Param1;
+                state = StOutSamples;
+            }
 #endif
 #ifdef DEBUG_ADC_AVERAGE
-            data.index = 0;
-            data.buffer = msg->Param1;
-            state = StOutAverage;
+            if(R19 & 2)
+            {
+                uint16_t buffer = msg->Param1;
+                int32_t* p = (int32_t*)dataBuffers[buffer]->data;
+                int32_t sum[3] = {0, 0, 0};
+                int size = dataBuffers[buffer]->dataSize / 3;
+                for(int i=0; i < dataBuffers[buffer]->dataSize; i+=3)
+                {
+                    sum[0] += p[i];
+                    sum[1] += p[i+1];
+                    sum[2] += p[i+2];
+                }
+                for(int i=0; i<3; i++)
+                {
+                    putl(sum[i] / size); putc(' ');
+                }
+                putc('\n');
+            }
 #endif
 			break;
 	} 
@@ -103,28 +123,6 @@ void TTaskHiIO::process(void)
                 }
                 if(data.index >= dataBuffers[data.buffer]->dataSize)
                     state = StIdle;
-            }
-            break;
-#endif            
-
-#ifdef DEBUG_ADC_AVERAGE
-        case StOutAverage:
-            {
-                int32_t* p = (int32_t*)dataBuffers[data.buffer]->data;
-                int32_t sum[3] = {0, 0, 0};
-                int size = dataBuffers[data.buffer]->dataSize / 3;
-                for(int i=0; i < dataBuffers[data.buffer]->dataSize; i+=3)
-                {
-                    sum[0] += p[i];
-                    sum[1] += p[i+1];
-                    sum[2] += p[i+2];
-                }
-                for(int i=0; i<3; i++)
-                {
-                    putl(sum[i] / size); putc(' ');
-                }
-                putc('\n');
-                state = StIdle;
             }
             break;
 #endif            
