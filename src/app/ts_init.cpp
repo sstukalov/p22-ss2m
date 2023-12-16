@@ -54,7 +54,7 @@ void TTaskInit::process(void)
 			puts("  ADC Fd:");  putd(setup.fd); 
 			putc('\n');
   		
-			initData();
+			initData();													// выполнять после загрузки setup
 			initParameters();             
 
 			Parameters.write(22, setup.fd); 		// установить тактовую частоту АЦП

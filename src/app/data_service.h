@@ -53,6 +53,15 @@ private:
 					coffset[i] = 0;
 		}
 
+	// Установка значений коррекции смещения
+	//
+	// offset[]			коды коррекции смещения для каналов 0..NUMC
+	void setOffset(int32_t* offset)
+	{
+		for(int i=0; i<NUMC; i++)
+			coffset[i] = offset[i];
+	}
+
 	// Возвращает true, если текущий буфер заполнен полностью
 	bool isBufferDone(void) { return buffers[index]->dataSize >= MaxSamples ? true : false; }
 

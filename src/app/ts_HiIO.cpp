@@ -9,7 +9,7 @@
 #include "config/defines.h"
 
 
-#ifdef DEBUG_ADC_SAMPLES
+#if defined(DEBUG_ADC_SAMPLES) || defined(DEBUG_ADC_AVERAGE)
 // Управление выводом значений отсчетов
 struct 
 {
@@ -22,7 +22,8 @@ struct
 enum
 {
     StIdle,
-    StOutSamples        // вывод значений отсчетов
+    StOutSamples,        // вывод значений отсчетов
+    StOutAverage         // вывод средних значений по блоку данных
 };
 
 
@@ -65,6 +66,11 @@ void TTaskHiIO::handleEvent(TCMessage* msg)
             data.buffer = msg->Param1;
             state = StOutSamples;
 #endif
+#ifdef DEBUG_ADC_AVERAGE
+            data.index = 0;
+            data.buffer = msg->Param1;
+            state = StOutAverage;
+#endif
 			break;
 	} 
 }
@@ -86,7 +92,7 @@ void TTaskHiIO::process(void)
             {
                 timer = now;
                 int32_t *p = (int32_t*)dataBuffers[data.buffer]->data;
-                for(int i=0; i<3 &&  data.index<dataBuffers[data.buffer]->dataSize; i++, data.index+=3)
+                for(int i=0; i < 3  &&  data.index < dataBuffers[data.buffer]->dataSize; i++, data.index+=3)
                 {
 //                    putd(data.buffer); putc(';');
 //                    putd(dataBuffers[data.buffer]->packetNumber); putc(';');
@@ -100,6 +106,27 @@ void TTaskHiIO::process(void)
             }
             break;
 #endif            
+
+#ifdef DEBUG_ADC_AVERAGE
+        case StOutAverage:
+            {
+                int32_t* p = (int32_t*)dataBuffers[data.buffer]->data;
+                int32_t sum[3] = {0, 0, 0};
+                int size = dataBuffers[data.buffer]->dataSize / 3;
+                for(int i=0; i < dataBuffers[data.buffer]->dataSize; i+=3)
+                {
+                    sum[0] += p[i];
+                    sum[1] += p[i+1];
+                    sum[2] += p[i+2];
+                }
+                for(int i=0; i<3; i++)
+                {
+                    putl(sum[i] / size); putc(' ');
+                }
+                putc('\n');
+                state = StIdle;
+            }
+            break;
+#endif            
     }
 }
-

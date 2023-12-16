@@ -10,7 +10,8 @@
 //	#define	DEBUG_INIT
 //	#define DEBUG_ADC_CONTROL					// TaskDataIn - управление измерением
 	#define DEBUG_ADC_DATA							// информаци€ о данных измерени€
-	#define DEBUG_ADC_SAMPLES					// вывод значений отсчетов
+//	#define DEBUG_ADC_SAMPLES					// вывод значений отсчетов
+	#define DEBUG_ADC_AVERAGE					// вывод усредненных значений дл€ блока данных
 //	#define DEBUG_PROTOCOL_MESSAGES
 
 //	#define DEBUG_SIMULATE_DATA					// имитаци€ данных ј÷ѕ
