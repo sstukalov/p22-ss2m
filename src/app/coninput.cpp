@@ -14,15 +14,6 @@
 
 static bool processCmd_Write(char *s);
 
-// сообщения при выполнении команд обращения к EEPROM
-const char
-	UNKNOWN_RC[]=		"unknown retcode",
-	WR_START[]=			"start writing",
-	WR_NOTCOMP[]=		"writing not complete",
-	DEV_NOTRDY[]=		"device not ready",
-	NOROOM[]=				"no room",
-	NOHNDLS[]=			"no more handles";
-
 // обрабатываемые команды
 const char* const UCommands =
 	"?\\reset\\setv\\set\\setx\\setwr\\offs1\\offs2\\out\\r\\w";
@@ -119,7 +110,6 @@ void processConsoleInput(void)
 					setup.offset[0] = i;
 					setup.offset[1] = i1;
 					setup.offset[2] = i2;
-					puts("\n");
 					putl(setup.offset[0]); putc(' ');
 					putl(setup.offset[1]); putc(' ');
 					putl(setup.offset[2]);
@@ -135,7 +125,6 @@ void processConsoleInput(void)
 					setup.offset[3] = i;
 					setup.offset[4] = i1;
 					setup.offset[5] = i2;
-					puts("\n");
 					putl(setup.offset[3]); putc(' ');
 					putl(setup.offset[4]); putc(' ');
 					putl(setup.offset[5]);

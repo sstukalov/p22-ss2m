@@ -11,7 +11,7 @@ typedef struct tagSetup
 	uint16_t  serialNumber,			// S/N
 						address,					// Net address
 						fd;								// ADC Fd
-	uint16_t	reserved;
+	uint16_t	reserved[2];
 	uint16_t	crc16;	
 
 	// Массив offset[] для каналов 1 2 3
