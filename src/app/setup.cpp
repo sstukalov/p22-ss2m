@@ -18,30 +18,13 @@ static const uint32_t kSetupSector  = 29;						// номер сектора FLASH
 
 static uint8_t buffer[256];
 
-
-//
-void dump(uint8_t* p, uint16_t size)
-{
-	puts("\n");
-	for(int i=0; i<size; i++)
-	{
-		putbx(*p++); putc(' ');
-	}
-	puts("\n");
-}
-
-
 // return		 0  Ok
 // 					-1  ошибка CRC
 int16_t loadSetup(void)
 {
 	TSetup* p = (reinterpret_cast<TSetup*>(kSetupAddress));
 
-	dump(reinterpret_cast<uint8_t*>(p), sizeof(TSetup));
-
 	uint16_t crc = calcBlockCRC16i(reinterpret_cast<uint8_t*>(p), sizeof(TSetup)-sizeof(uint16_t), 0xFFFF);
-
-	puts("\n crc: 0x"); putwx(crc); putc('\n');
 
 	if(p->crc16 == crc)
 	{
@@ -62,30 +45,22 @@ int16_t saveSetup(void)
 	setup.crc16 = calcBlockCRC16i(reinterpret_cast<uint8_t*>(&setup), sizeof(TSetup)-sizeof(uint16_t), 0xFFFF);
 	memcpy(buffer, reinterpret_cast<uint8_t*>(&setup), sizeof(TSetup));
 
-	puts("\n crc: 0x"); putwx(setup.crc16); putc('\n');
-
-//	dump(reinterpret_cast<uint8_t*>(&setup), sizeof(TSetup));
-
   disable();
   uint32_t rc = IAP_PrepareSec(kSetupSector, kSetupSector);
-	puts(" PrepareSec rc:"); putdw(rc); putc('\n');
   if(rc == IAP_STA_CMD_SUCCESS)
-	{
     rc = IAP_EraseSec(kSetupSector, kSetupSector);
-		puts(" EraseSec rc:"); putdw(rc); putc('\n');
-  }
   enable(); 
 
 	if(rc != IAP_STA_CMD_SUCCESS) return -1;
 
   disable();
   rc = IAP_PrepareSec(kSetupSector, kSetupSector);
-  puts(" PrepareSec rc:"); putdw(rc); putc('\n');
   if(rc == IAP_STA_CMD_SUCCESS)
 	{
+		// source должен быть выравнен на 16
     rc = IAP_CopyRAMToFlash(kSetupAddress, reinterpret_cast<long>(&buffer[0]), 256);
-		puts(" buffer: 0x"); putdwx(reinterpret_cast<long>(&buffer[0])); putc('\n');
-		puts(" CopyRAMToFlash rc:"); putdw(rc); putc('\n');
+//		puts(" buffer: 0x"); putdwx(reinterpret_cast<long>(&buffer[0])); putc('\n');
+//		puts(" CopyRAMToFlash rc:"); putdw(rc); putc('\n');
   }
   enable(); 
 
