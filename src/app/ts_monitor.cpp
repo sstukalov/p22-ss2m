@@ -11,6 +11,7 @@
 void TTaskMonitor::activate(void)
 {
 	TBaseTask::activate();        
+	timer = 0;
 }                       
 
 //
@@ -35,12 +36,17 @@ void TTaskMonitor::handleEvent(TCMessage* msg)
 //
 void TTaskMonitor::process(void)
 {
+	// if(TIMEOUT(timer, 100)  &&  !supervisor.isTaskActive(task_DataIn))
+	//   supervisor.activateTask(task_DataIn);		
+
 	if(HAL::getExtSyncFlag())			// выполнена внешняя синхронизация
 	{
 		HAL::clearExtSyncFlag();
 
 		// перезапустить измерение
-		((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStart);
+		if(supervisor.isTaskActive(task_DataIn))
+			((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStart);
+
 #ifndef NDEBUG			
 		putdw(now); puts(" Ext SYNC\n");
 #endif			

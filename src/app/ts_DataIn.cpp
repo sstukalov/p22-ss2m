@@ -270,7 +270,7 @@ void TTaskDataIn::process(void)
 		case stWaitSync:				
 			// длительность удержания SYNC=0 - мин. два периода Fclk
 			// при Ft АЦП > 2 Гц это гарантированно менее 1 мс
-			if(HAL::difftime(timer, now) >= MS_TO_TICKS(1))
+			if(HAL::difftime(timer, now) >= MS_TO_TICKS(2))
 			{
 				HAL::setADC_Sync(1);
 				HAL::SSP0.emptyRxFIFO();
@@ -283,6 +283,7 @@ void TTaskDataIn::process(void)
 
 				::active = true;
 
+				timer = now;
 				state = stDataIn;
 
 #ifdef DEBUG_ADC_CONTROL				
@@ -308,6 +309,13 @@ void TTaskDataIn::process(void)
 					sendMessage(grpData, msgDataBufferReady, dataService[i].getOutIndex());
 					dataService[i].clearReady();
 				}
+
+/*			if(HAL::difftime(timer, now) >= MS_TO_TICKS(1000))
+			{
+				HAL::setADC_Sync(0);
+				timer = now;
+				state = stWaitSync;
+			} */
 			break;
 	}                   
 }
