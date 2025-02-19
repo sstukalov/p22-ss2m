@@ -115,7 +115,7 @@ bool TDevice_Parameters::__write(uint16_t n, int32_t v)
 
 		case 22:
 			HAL::timer1Stop();
-			setup.fd = HAL::timer1SetF(v*ADC_FCLK_SCALE)/ADC_FCLK_SCALE;
+			setup.fd = HAL::timer1SetF(v * ADC_FCLK_FD_SCALE) / ADC_FCLK_FD_SCALE;
 			HAL::timer1Start();
 			puts("set ADC Fd:"); putdw(setup.fd); puts(" Hz\n");
       break;

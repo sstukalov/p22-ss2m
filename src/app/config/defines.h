@@ -12,6 +12,29 @@
 #define DEVICE_ID            0x00220900
 #define DEFAULT_SERIAL_N     0
 
+
+//-----------------------------------------------------------------------------
+//                         Аппаратная конфигурация
+//-----------------------------------------------------------------------------
+
+// ID используемого АЦП
+
+#define ADC_ID_ADS1271      1271
+#define ADC_ID_AD7767       7767
+
+#ifndef ADC_ID
+  #define ADC_ID            ADC_ID_ADS1271
+//  #define ADC_ID            ADC_ID_AD7767
+#endif
+
+// Отношение выходной частоты дискретизации АЦП к внешней тактовой частоте АЦП:
+//   Fd = Ft / ADC_FD_SCALE
+#if (ADC_ID == ADC_ID_AD7767)
+  #define ADC_FCLK_FD_SCALE    8
+#else  
+  #define ADC_FCLK_FD_SCALE    512
+#endif
+
 //-----------------------------------------------------------------------------
 //                            Soft timers
 //-----------------------------------------------------------------------------
@@ -92,9 +115,6 @@
 #define ADC1_PKT_MAX      1000
 #define ADC2_PKT_MIN      1001
 #define ADC2_PKT_MAX      2000
-
-
-#define ADC_FCLK_SCALE    512           // коэф. для внешнего АЦП: Fclk = Ft * ADC_FCLK_SCALE 
 
 #define ADC_FD_MIN				 10						// мин.  Fd АЦП
 #define ADC_FD_MAX        400						// макс. Fd АЦП

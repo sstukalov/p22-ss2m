@@ -17,8 +17,6 @@ void putInitState(void)
   puts(" FPCLK:");				putl(FPCLK);
   putc('\n');
 
-	puts(" ADC_N:"); putd(ADC_N); putc('\n');
-
 #ifdef DEBUG_SIMULATE_DATA
   puts(" DEBUG_SIMULATE_DATA\n");
 #endif	

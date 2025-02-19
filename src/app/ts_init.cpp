@@ -45,9 +45,11 @@ void TTaskInit::process(void)
 	{     
 		default: 
 		case 0:
-
 			l_initSetup();
 			l_loadSetup();
+
+			puts(" ADC_N:"); 	putd(ADC_N);  putc('\n');
+			puts(" ADC_ID:");	putd(ADC_ID); putc('\n');
 
 			puts("s/n:"); putd(setup.serialNumber); 
 			puts("  address:"); putd(setup.address); 
@@ -57,8 +59,6 @@ void TTaskInit::process(void)
 			initData();													// выполнять после загрузки setup
 			initParameters();             
 
-			Parameters.write(22, setup.fd); 		// установить тактовую частоту АЦП
-		
 			protocol::init();
 			protocol::configure(setup.address, PROTOCOL_BROADCAST_ADDRESS, PROTOCOL_RX_TIMEOUT);
 			
@@ -72,7 +72,8 @@ void TTaskInit::process(void)
 			supervisor.activateTask(task_HiIO);
 	    supervisor.activateTask(task_DataIn);		
 
-			Parameters.write(23, kCmdMeasStart);		// пуск измерения
+//			Parameters.write(22, setup.fd); 				// установить тактовую частоту АЦП
+//			Parameters.write(23, kCmdMeasStart);		// пуск измерения
 
 #ifdef DEBUG_INIT     
 			puts("tsInit end\n");

@@ -5,13 +5,30 @@
 #include "hal.h"
 #include "taskdef.h"
 #include "tasks.h"
+#include "tparameters.h"
+#include "setup.h"  
+#include "types.h"  
 #include "debug.h"
+
+//-----------------------------------------------------------------------------
+//                                Static data
+//-----------------------------------------------------------------------------
+
+namespace ts_monitor
+{
+	bool isMeasStarted;
+};
+
+//-----------------------------------------------------------------------------
+//                               TaskMonitor
+//-----------------------------------------------------------------------------
 
 //
 void TTaskMonitor::activate(void)
 {
 	TBaseTask::activate();        
 	timer = 0;
+	ts_monitor::isMeasStarted = false;
 }                       
 
 //
@@ -39,6 +56,14 @@ void TTaskMonitor::process(void)
 	// if(TIMEOUT(timer, 100)  &&  !supervisor.isTaskActive(task_DataIn))
 	//   supervisor.activateTask(task_DataIn);		
 
+	if(TIMEOUT(timer, 100)  &&  !ts_monitor::isMeasStarted)
+	{
+		Parameters.write(22, setup.fd); 				// установить тактовую частоту АЦП
+		Parameters.write(23, kCmdMeasStart);		// пуск измерения
+
+		ts_monitor::isMeasStarted = true;
+	}
+	
 	if(HAL::getExtSyncFlag())			// выполнена внешняя синхронизация
 	{
 		HAL::clearExtSyncFlag();
