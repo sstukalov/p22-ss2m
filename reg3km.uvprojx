@@ -447,18 +447,6 @@
         </Group>
         <Group>
           <GroupName>periphery</GroupName>
-          <Files>
-            <File>
-              <FileName>eeprom1.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\src\app\periphery\eeprom1.c</FilePath>
-            </File>
-            <File>
-              <FileName>i2c_eeprom.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\src\app\periphery\i2c_eeprom.c</FilePath>
-            </File>
-          </Files>
         </Group>
         <Group>
           <GroupName>app</GroupName>

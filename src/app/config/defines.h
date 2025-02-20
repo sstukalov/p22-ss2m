@@ -59,23 +59,7 @@
 #define ADC_SSP_CLK			  384000	        // ADS1271/AD7767
 
 #define ADC_SSP_CLCK_DIV  (FPCLK_SSP/ADC_SSP_CLK)
-
-
-//-----------------------------------------------------------------------------
-//                            Soft timers
-//-----------------------------------------------------------------------------
-#ifndef	SOFT_TIMERS_NUM
-#define SOFT_TIMERS_NUM		2			// число программных таймеров
-#endif
-
-#define EEPROM_TIMER_ID		0
-#define	SDCARD_TIMER_ID		1
-
-
-// интервал вызова обработчика модуля EEPROM для обслуживания
-// записи данных в EEPROM в тиках
-#define EEPROM_TIMER_INTERVAL		(CLCK_T/1000)	// 1 мс
-#define SDCARD_TIMER_INTERVAL		(CLCK_T/100)	// 10 мс
+#define SSP_CONFIG	(11 | SSP_FF_SPI | SSP_CPOL0 | SSP_CPHA0)			// для ввода данных с АЦП по прерываниям - длина слова 12 бит
 
 
 //-----------------------------------------------------------------------------

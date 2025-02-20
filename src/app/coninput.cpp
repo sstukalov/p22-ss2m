@@ -8,7 +8,6 @@
 #include "coninput.h"
 #include "tparameters.h"
 #include "types.h"
-#include "periphery/eeprom1.h"
 #include "version.h"
 
 static bool processCmd_Write(char *s);

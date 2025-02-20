@@ -18,21 +18,8 @@
 #include <putx.h>
 
 #include "hal.h"
-#include "periphery/eeprom1.h"
-#include "periphery/sd.h"
-#include "softtimers.h"
-//#include "types.h"
 #include "config/defines.h"
 #include "config/hal_io_defines.h"
-
-
-//*****************************************************************************
-//                                 DEFINES
-//*****************************************************************************
-
-//#define SSP_CONFIG	(SSP_08BITS | SSP_FF_SPI | SSP_CPOL0 | SSP_CPHA0)			// для программного ввода данных
-#define SSP_CONFIG	(11 | SSP_FF_SPI | SSP_CPOL0 | SSP_CPHA0)			// для ввода данных с АЦП по прерываниям - длина слова 12 бит
-
 
 namespace HAL
 {
@@ -78,7 +65,6 @@ volatile bool	extSyncFlag = false;
 volatile uint32_t	extSyncTimer;					// отсчет дительности активного уровня сигнала внешней синхронизации
 #endif  
 
-//T_LPC1xxx_RTC 	RTC;
 SSP							SSP0(LPC_SSP0_BASE);			// SPI для АЦП платы П2-1
 SSP							SSP1(LPC_SSP1_BASE);			// SPI для АЦП платы П2-2
 };
@@ -86,22 +72,6 @@ SSP							SSP1(LPC_SSP1_BASE);			// SPI для АЦП платы П2-2
 //*****************************************************************************
 //  IRQ handlers: tick timer, ..
 //*****************************************************************************
-
-//
-// Обслуживание soft timers
-//
-inline void tickHook(void)
-{
-	for (int i = 0; i < SOFT_TIMERS_NUM; i++)
-		if (Timers[i].active)
-			if (Timers[i].ticks-- == 0)
-			{
-				Timers[i].active = 0; // сбросить до вызова handler, т.к. handler может перезапускать таймер
-				if (Timers[i].handler)
-					Timers[i].handler(); // перезапускать таймер
-			}
-}
-
 
 //
 // Обработчик сигнала внешней синхронизации.
@@ -123,7 +93,6 @@ extern "C" void SysTick_Handler(void)
 {
 	HAL::ticks++;
 	HAL::timestamp++;
-	tickHook();
 	processExtSync();
 	return;
 }
@@ -218,35 +187,6 @@ void reset()
 	while(1);
 }
 
-//
-// EEPROM write support
-//
-void EEPROMTimerHandler(void)
-{
-	EEPROMtimeSlice();
-
-	int r = awaitWriteEEPROM();
-	if(r == 0) startTimer(EEPROM_TIMER_ID, EEPROM_TIMER_INTERVAL);
-}
-
-// return: true  - Ok
-//         false - выполняется запись
-bool startEepromWrite(void)
-{
-	if(isTimerActive(EEPROM_TIMER_ID) != 0) return false;
-	initTimer(EEPROM_TIMER_ID, EEPROMTimerHandler);
-	startTimer(EEPROM_TIMER_ID, EEPROM_TIMER_INTERVAL);
-	return true;
-}
-
-//
-// Обработчик SD Card soft timer
-//
-/* void SDCARDTimerHandler(void)
-{
-	disk_timerproc();
-	startTimer(SDCARD_TIMER_ID, SDCARD_TIMER_INTERVAL);
-} */
 
 //*****************************************************************************
 //                             ИНИЦИАЛИЗАЦИЯ

@@ -48,13 +48,14 @@ void TTaskInit::process(void)
 			initSetup();
 			loadSetup();
 
-			puts("ADC_N: "); 		putd(ADC_N);  
+			puts("  ADC_N: "); 		putd(ADC_N);  
 			puts("  ADC_ID: ");	putd(ADC_ID); 
 			putc('\n');
 
-			puts("s/n: "); putd(setup.serialNumber); 
+			puts("  s/n: "); putd(setup.serialNumber); 
 			puts("  address: "); putd(setup.address); 
 			puts("  ADC Fd: ");  putd(setup.fd); 
+			putc('\n');
 			putc('\n');
   		
 			initData();													// выполнять после загрузки setup
@@ -72,9 +73,6 @@ void TTaskInit::process(void)
 	    supervisor.activateTask(task_Monitor);
 			supervisor.activateTask(task_HiIO);
 	    supervisor.activateTask(task_DataIn);		
-
-//			Parameters.write(22, setup.fd); 				// установить тактовую частоту АЦП
-//			Parameters.write(23, kCmdMeasStart);		// пуск измерения
 
 #ifdef DEBUG_INIT     
 			puts("tsInit end\n");
