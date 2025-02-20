@@ -85,11 +85,13 @@ void TTaskInit::process(void)
 //
 void loadSetup(void)
 {
-	if(nv_setup::load(&setup) == -1)
+	if(nv_setup::load(&setup) != nv_setup::kRcOk)
 	{
 		deviceState.setupError = 1;
 		puts("load setup error\n");
 	}
+	else
+		deviceState.setupError = 0;
 }
 
 //

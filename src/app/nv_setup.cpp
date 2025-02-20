@@ -18,8 +18,8 @@ const uint32_t kSetupSector  = 29;						// номер сектора FLASH
 
 __attribute__((aligned(16))) uint8_t buffer[256];
 
-// return		 0  Ok
-// 					-1  ошибка CRC
+
+// return		 kRcOk, kRcCrcError
 int16_t load(NvSetup* setup)
 {
 	NvSetup* p = (reinterpret_cast<NvSetup*>(kSetupAddress));
@@ -29,15 +29,14 @@ int16_t load(NvSetup* setup)
 	if(p->crc16 == crc)
 	{
 		memcpy(reinterpret_cast<uint8_t*>(setup), reinterpret_cast<uint8_t*>(kSetupAddress), sizeof(NvSetup));
-		return 0;
+		return kRcOk;
 	}
 	else 
-		return -1;
+		return kRcCrcError;
 }
 
 
-// return		 0  Ok
-// 					-1  ошибка записи в FLASH
+// return		 kRcOk, kRcWriteError
 int16_t save(NvSetup* setup)
 {
 //	uint8_t buffer[256];
@@ -51,7 +50,7 @@ int16_t save(NvSetup* setup)
     rc = IAP_EraseSec(kSetupSector, kSetupSector);
   enable(); 
 
-	if(rc != IAP_STA_CMD_SUCCESS) return -1;
+	if(rc != IAP_STA_CMD_SUCCESS) return kRcWriteError;
 
   disable();
   rc = IAP_PrepareSec(kSetupSector, kSetupSector);
@@ -64,7 +63,7 @@ int16_t save(NvSetup* setup)
   }
   enable(); 
 
-  return rc == IAP_STA_CMD_SUCCESS ? 0 : -1;
+  return rc == IAP_STA_CMD_SUCCESS ? kRcOk : kRcWriteError;
 }
 
 

@@ -24,12 +24,15 @@ typedef struct tagNvSetup
 
 namespace nv_setup
 {
-// return		 0  Ok
-// 					-1  ошибка CRC
+// return codes
+const int16_t		kRcOk					= 0;
+const int16_t		kRcCrcError		= -1;
+const int16_t		kRcWriteError	= -2;
+
+// return		 kRcOk, kRcCrcError
 int16_t load(NvSetup* setup);
 
-// return		 0  Ok
-// 					-1  ошибка записи в FLASH
+// return		 kRcOk, kRcWriteError
 int16_t save(NvSetup* setup);
 
 //
