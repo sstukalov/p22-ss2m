@@ -8,6 +8,7 @@
 #include "config/defines.h"
 #include "tdatabuffer.h"
 #include "data_service.h"
+#include "nv_setup.h"
 
 
 typedef struct tagDeviceState
@@ -18,6 +19,7 @@ typedef struct tagDeviceState
 }TDeviceState; 
 
 extern TDeviceState deviceState;
+extern NvSetup			setup;
 
 
 //-----------------------------------------------------------------------------

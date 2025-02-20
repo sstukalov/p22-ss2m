@@ -6,7 +6,6 @@
 #include "taskdef.h"
 #include "tasks.h"
 #include "tparameters.h"
-#include "setup.h"  
 #include "types.h"  
 #include "debug.h"
 

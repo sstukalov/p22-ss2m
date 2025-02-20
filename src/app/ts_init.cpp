@@ -7,13 +7,13 @@
 #include "hal.h"
 #include "tparameters.h"
 #include "types.h"  
-#include "setup.h"  
+#include "nv_setup.h"  
 #include "protocol.h"  
 #include "debug.h"  
 #include "config/defines.h"
 	
-void l_initSetup(void);
-void l_loadSetup(void);
+void initSetup(void);
+void loadSetup(void);
 
 //
 void TTaskInit::activate(void)
@@ -45,15 +45,16 @@ void TTaskInit::process(void)
 	{     
 		default: 
 		case 0:
-			l_initSetup();
-			l_loadSetup();
+			initSetup();
+			loadSetup();
 
-			puts(" ADC_N:"); 	putd(ADC_N);  putc('\n');
-			puts(" ADC_ID:");	putd(ADC_ID); putc('\n');
+			puts("ADC_N: "); 		putd(ADC_N);  
+			puts("  ADC_ID: ");	putd(ADC_ID); 
+			putc('\n');
 
-			puts("s/n:"); putd(setup.serialNumber); 
-			puts("  address:"); putd(setup.address); 
-			puts("  ADC Fd:");  putd(setup.fd); 
+			puts("s/n: "); putd(setup.serialNumber); 
+			puts("  address: "); putd(setup.address); 
+			puts("  ADC Fd: ");  putd(setup.fd); 
 			putc('\n');
   		
 			initData();													// выполнять после загрузки setup
@@ -84,9 +85,9 @@ void TTaskInit::process(void)
 
 
 //
-void l_loadSetup(void)
+void loadSetup(void)
 {
-	if(loadSetup() == -1)
+	if(nv_setup::load(&setup) == -1)
 	{
 		deviceState.setupError = 1;
 		puts("load setup error\n");
@@ -94,7 +95,7 @@ void l_loadSetup(void)
 }
 
 //
-void l_initSetup(void)
+void initSetup(void)
 {
 	setup.serialNumber 	= DEFAULT_SERIAL_N;
 	setup.address				= PROTOCOL_DEFAULT_ADDRESS;

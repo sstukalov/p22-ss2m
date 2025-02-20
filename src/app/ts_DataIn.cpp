@@ -21,6 +21,8 @@
 //                              Variables
 //*****************************************************************************
 
+namespace ts_data_in
+{
 bool active = false;								// разрешение ввода данных с АЦП
 
 #ifdef DEBUG_SIMULATE_DATA		
@@ -29,12 +31,15 @@ bool active = false;								// разрешение ввода данных с АЦП
 
 static int32_t simData = 0;					// имитация данных АЦП
 #endif
+};
 
 
 //*****************************************************************************
 //                       Ввод с АЦП по прерываниям
 //*****************************************************************************
 
+namespace ts_data_in
+{
 // Чтение отсчета из буфера SPI, нормирование и коррекция смещения.
 //
 // ssp					указатель на используемый SSP
@@ -89,9 +94,45 @@ inline void readData(DataService *service, HAL::SSP *ssp)
 }	
 
 
+// Инициализация: конфигурирование интерфейса, разрешение прерываний
+void setupIrq(void)
+{
+	#if ADC_N == 1
+	NVIC_DisableIRQ(EINT3_IRQn);
+	LPC_SC->EXTINT 		= (1 << 3);				// clear EINT3 flag
+	LPC_SC->EXTMODE 	|= (1 << 3);			// EINT3 edge sensitive
+	NVIC_SetPriority(EINT3_IRQn, 6); 
+	NVIC_EnableIRQ(  EINT3_IRQn);                            
+
+#else
+	NVIC_DisableIRQ(EINT2_IRQn);
+	NVIC_DisableIRQ(EINT3_IRQn);
+	
+	LPC_SC->EXTINT 		= (1 << 2) | (1 <<3);				// clear EINT2 EINT3 flag
+	LPC_SC->EXTMODE 	|= (1 << 2) | (1 <<3);			// EINT2 EINT3 edge sensitive
+	
+	NVIC_SetPriority(EINT2_IRQn, 7); 
+	NVIC_SetPriority(EINT3_IRQn, 6);
+	NVIC_EnableIRQ(  EINT2_IRQn);
+	NVIC_EnableIRQ(  EINT3_IRQn);
+	#endif
+}
+
+
+// Завершение работы, запрет прерываний
+void shutdown(void)
+{
+	NVIC_DisableIRQ(EINT3_IRQn);
+	NVIC_DisableIRQ(EINT2_IRQn);
+}       
+};		// namespace
+
+
 // EINT3 - готовность данных АЦП1
 extern "C" void EINT3_IRQHandler(void)
 {
+	using namespace ts_data_in;
+
 	LPC_SC->EXTINT = (1 << 3);					// clear EINT3 flag
 
 	readData(&dataService[0], &HAL::SSP0);
@@ -119,6 +160,8 @@ extern "C" void EINT3_IRQHandler(void)
 #if ADC_N == 2
 extern "C" void EINT2_IRQHandler(void)
 {
+	using namespace ts_data_in;
+
 	LPC_SC->EXTINT = (1 << 2);					// clear EINT2 flag
 
 	readData(&dataService[1], &HAL::SSP1);
@@ -142,38 +185,6 @@ extern "C" void EINT2_IRQHandler(void)
 } 
 #endif
 
-
-// Инициализация: конфигурирование интерфейса, разрешение прерываний
-static void setup(void)
-{
-	#if ADC_N == 1
-	NVIC_DisableIRQ(EINT3_IRQn);
-	LPC_SC->EXTINT 		= (1 << 3);				// clear EINT3 flag
-	LPC_SC->EXTMODE 	|= (1 << 3);			// EINT3 edge sensitive
-	NVIC_SetPriority(EINT3_IRQn, 6); 
-	NVIC_EnableIRQ(  EINT3_IRQn);                            
-
-#else
-	NVIC_DisableIRQ(EINT2_IRQn);
-	NVIC_DisableIRQ(EINT3_IRQn);
-	
-	LPC_SC->EXTINT 		= (1 << 2) | (1 <<3);				// clear EINT2 EINT3 flag
-	LPC_SC->EXTMODE 	|= (1 << 2) | (1 <<3);			// EINT2 EINT3 edge sensitive
-	
-	NVIC_SetPriority(EINT2_IRQn, 7); 
-	NVIC_SetPriority(EINT3_IRQn, 6);
-	NVIC_EnableIRQ(  EINT2_IRQn);
-	NVIC_EnableIRQ(  EINT3_IRQn);
-	#endif
-}
-
-
-// Завершение работы, запрет прерываний
-static void shutdown(void)
-{
-	NVIC_DisableIRQ(EINT3_IRQn);
-	NVIC_DisableIRQ(EINT2_IRQn);
-}       
 
 
 //*****************************************************************************
@@ -220,7 +231,7 @@ uint32_t TTaskDataIn::tsDataInExecute(uint16_t code)
 			puts("cmd MeasSop\n");
 #endif
 			state = stReset;
-      ::active = false;
+      ts_data_in::active = false;
 			break;
 	}
   return 0;
@@ -232,8 +243,8 @@ void TTaskDataIn::activate(void)
 {
 	TBaseTask::activate();            
 	state = stIdle;
-	::active = false;
-	setup();
+	ts_data_in::active = false;
+	ts_data_in::setupIrq();
 	tsDataInExecute(stDataIn);				// ПУСК ИЗМЕРЕНИЯ
 }                       
 
@@ -242,8 +253,8 @@ void TTaskDataIn::activate(void)
 void TTaskDataIn::deactivate(void)
 {
 	state = stIdle;
-	::active = false;
-	shutdown();
+	ts_data_in::active = false;
+	ts_data_in::shutdown();
 	TBaseTask::deactivate();                      
 }                       
 
@@ -281,7 +292,7 @@ void TTaskDataIn::process(void)
 				for(int i=0; i<ADC_N; i++)
 					dataService[i].reset();
 
-				::active = true;
+				ts_data_in::active = true;
 
 				timer = now;
 				state = stDataIn;

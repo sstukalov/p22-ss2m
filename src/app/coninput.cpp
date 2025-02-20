@@ -8,7 +8,6 @@
 #include "coninput.h"
 #include "tparameters.h"
 #include "types.h"
-#include "setup.h"
 #include "periphery/eeprom1.h"
 #include "version.h"
 
@@ -55,14 +54,14 @@ void processConsoleInput(void)
 			// вывод значений из Setup
 			case 2:									// "setv"
 				puts("\n");
-				printSetup();
+				nv_setup::print(&setup);
 				puts(">");
 				break;
 
 			// установка значения отдельного элемента из Setup
 			case 3:									// "set"
 				puts("\n");
-				if(sscanf(sp, " set %d %d", &i, &i1) == 2  &&  i < TSetup::kNumItems)
+				if(sscanf(sp, " set %d %d", &i, &i1) == 2  &&  i < NvSetup::kNumItems)
 				{        
 					switch(i)
 					{
@@ -93,7 +92,7 @@ void processConsoleInput(void)
 			// сохранение Setup
 			case 5:								// "setwr"
 				puts("\nsave setup.. ");
-				if(saveSetup() == 0)
+				if(nv_setup::save(&setup) == 0)
 					puts("Ok\n>");
 				else
 					puts("error\n>");

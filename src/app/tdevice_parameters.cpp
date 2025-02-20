@@ -64,7 +64,6 @@
 #include "tparameters.h"
 #include "version.h" 
 #include "types.h"
-#include "setup.h"
 #include "tasks.h"
 #include "taskdef.h"
 

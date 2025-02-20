@@ -504,9 +504,9 @@
               <FilePath>.\src\app\types.cpp</FilePath>
             </File>
             <File>
-              <FileName>setup.cpp</FileName>
+              <FileName>nv_setup.cpp</FileName>
               <FileType>8</FileType>
-              <FilePath>.\src\app\setup.cpp</FilePath>
+              <FilePath>.\src\app\nv_setup.cpp</FilePath>
             </File>
             <File>
               <FileName>tasks.cpp</FileName>

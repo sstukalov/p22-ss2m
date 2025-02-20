@@ -1,9 +1,9 @@
-// setup.h
+// nv_setup.h
 
-#ifndef SETUP_H
-#define SETUP_H
+#ifndef NV_SETUP_H
+#define NV_SETUP_H
 
-typedef struct tagSetup
+typedef struct tagNvSetup
 { 
 	static const uint16_t kNumItems = 9;		// число элементов структуры
 
@@ -19,20 +19,21 @@ typedef struct tagSetup
 
 	// Массив offset[] для каналов 4 5 6
 	int32_t* getOffsetN2(void) { return &offset[3]; }
-} TSetup;
-
-extern TSetup setup;
+} NvSetup;
 
 
+namespace nv_setup
+{
 // return		 0  Ok
 // 					-1  ошибка CRC
-int16_t loadSetup(void);
+int16_t load(NvSetup* setup);
 
 // return		 0  Ok
 // 					-1  ошибка записи в FLASH
-int16_t saveSetup(void);
+int16_t save(NvSetup* setup);
 
 //
-void printSetup(void);
+void print(NvSetup* setup);
+};
 
-#endif	// SETUP_H
+#endif	// NV_SETUP_H

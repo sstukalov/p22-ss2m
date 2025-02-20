@@ -1,10 +1,10 @@
 // types.cpp
 
 #include "types.h"
-#include "setup.h"
 #include "debug.h"
 
-TDeviceState deviceState;
+TDeviceState 	deviceState;
+NvSetup				setup;
 
 uint32_t 	R19,			// управление отладочной информацией
 					R20,			// 
