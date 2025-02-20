@@ -159,6 +159,11 @@ namespace HAL
 //             TIMER1 - формирование тактовой частоты АЦП
 //*****************************************************************************
 
+uint32_t timer1GetFpclk(void)
+{
+	return FPCLK_TIM1; 
+}
+
 void initTimer1(void)
 {
 	LPC_TIM1->TCR = 0;						// Disable timer
@@ -180,10 +185,11 @@ uint32_t timer1SetF(uint32_t f)
 	LPC_TIM1->TC = 0;
 	LPC_TIM1->MR1 = d-1;
 
-	SSP0.fastSetup(SSP_CONFIG, d*2);
+/*	SSP0.fastSetup(SSP_CONFIG, d*2);				???
 #if ADC_N == 2
 	SSP1.fastSetup(SSP_CONFIG, d*2);
-#endif
+#endif */
+
 	return timer1GetFpclk()/d/2;
 }
 
@@ -336,16 +342,15 @@ void init(void)
 
 	initTimer1();
 	initUARTs();
-	SSP0.setup(SSP_CONFIG, FPCLK/128000);
+	SSP0.setup(SSP_CONFIG, ADC_SSP_CLCK_DIV);
 #if ADC_N == 2
-	SSP1.setup(SSP_CONFIG, FPCLK/128000);
+	SSP1.setup(SSP_CONFIG, ADC_SSP_CLCK_DIV);
 #endif
 
 #ifdef UART2_AS_EXT_SYNC
 setupEINT1();
 #endif
 
-//		RTC.init(1);
 	enable();
 	return;
 }

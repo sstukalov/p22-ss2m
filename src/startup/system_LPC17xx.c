@@ -301,7 +301,7 @@
 #define PLL1CFG_Val           0x00000023
 #define CCLKCFG_Val           0x00000003
 #define USBCLKCFG_Val         0x00000000
-#define PCLKSEL0_Val          0x00000000
+#define PCLKSEL0_Val          0x00000020
 #define PCLKSEL1_Val          0x10000014
 #define PCONP_Val             0x2120869C
 #define CLKOUTCFG_Val         0x00000000

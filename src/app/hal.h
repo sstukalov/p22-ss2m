@@ -16,22 +16,8 @@
 //#include <rtc.h>
 #include <pin.h>
 
-//*****************************************************************************
-//                           Timing defines
-//*****************************************************************************
 
-#define FCCLK		SystemCoreClock
-#define FPCLK  	(FCCLK/4)
-
-#define  NOW      TICKS
-#define  now      TICKS
-#define  TICKS		(HAL::ticks)
-
-#define TICKS_US					1000UL		// период тика, мкс
-#define CLCK_T					  1000UL		// ticks per second
-//#define MS_TO_TICKS(ms)		(((unsigned long)(ms))*1000UL/TICK_US)
-#define MS_TO_TICKS(ms)		((uint32_t)(ms)*1)
-#define TICKS_TO_MS(t)		(t/1)
+#define  now		(HAL::ticks)
 
 //*****************************************************************************
 namespace HAL 
@@ -43,7 +29,6 @@ namespace HAL
 
 	//---- variables ------------------------------------------------------------
 
-//	extern T_LPC1xxx_RTC 	RTC;
 	extern SSP						SSP0, SSP1;		// SPI для внешних АЦП					
 	
 	extern 	Pin	pARdy;			  					// АЦП:RDY
@@ -86,7 +71,7 @@ namespace HAL
   uint32_t timer1SetF(uint32_t f);
   void timer1Start(void);
   void timer1Stop(void); 
-  inline uint32_t timer1GetFpclk(void) { return FPCLK; }
+  uint32_t timer1GetFpclk(void);
 
   // Включение/выключение питания SD card
   void setSD_CardPwr(bool on);    

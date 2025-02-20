@@ -35,6 +35,32 @@
   #define ADC_FCLK_FD_SCALE    512
 #endif
 
+
+//-----------------------------------------------------------------------------
+//                               Timing
+//-----------------------------------------------------------------------------
+
+#define FCCLK		          SystemCoreClock
+#define FPCLK             (FCCLK/4)               // MCU peripherial clock
+#define FPCLK_SSP         (FCCLK/4)               // SSP0 SSP1 peripherial clock
+#define FPCLK_TIM1        (FCCLK/2)               // Timer1 peripherial clock
+
+#define TICK_US						1000UL		              // tick period, microseconds
+#define CLCK_T						1000UL		              // ticks per second
+#define MS_TO_TICKS(ms)		((unsigned long)(ms))
+#define TICKS_TO_MS(t)		(t)				
+
+
+//-----------------------------------------------------------------------------
+//                       Настройки периферии МК
+//-----------------------------------------------------------------------------
+
+// SSP clock, Hz
+#define ADC_SSP_CLK			  384000	        // ADS1271/AD7767
+
+#define ADC_SSP_CLCK_DIV  (FPCLK_SSP/ADC_SSP_CLK)
+
+
 //-----------------------------------------------------------------------------
 //                            Soft timers
 //-----------------------------------------------------------------------------
