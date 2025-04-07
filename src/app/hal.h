@@ -55,10 +55,19 @@ namespace HAL
 	#define TIMEOUT(timer, msec)		(HAL::difftime((timer), now) >= MS_TO_TICKS(msec))
 #endif
 
+	// Задержка ms миллисекунд
+	void delay(uint32_t ms);
+
+	// Задержка с отработкой обмена по каналу связи
+	inline void delay2(uint32_t ms)
+	{
+		delay(ms);
+	}
+
 	// Получение флага внешней синхронизации
 	inline bool getExtSyncFlag(void) { return extSyncFlag; } 
 
-	// Сброс флага внешней синхронизации почле обработки
+	// Сброс флага внешней синхронизации после обработки
 	inline void clearExtSyncFlag(void) { extSyncFlag = false; } 
 
 	// пуск таймера для обслуживания процесса записи в EEPROM

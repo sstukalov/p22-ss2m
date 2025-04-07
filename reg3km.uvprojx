@@ -301,7 +301,7 @@
               <OCR_RVCT9>
                 <Type>0</Type>
                 <StartAddress>0x10000000</StartAddress>
-                <Size>0x8000</Size>
+                <Size>0x7fe0</Size>
               </OCR_RVCT9>
               <OCR_RVCT10>
                 <Type>0</Type>
@@ -337,7 +337,7 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>CORTEX_M3 XTAL=18432000UL FPCLK_I2C=18432000UL USE_MESSAGES SOFT_TIMERS_NUM=2</Define>
+              <Define>CORTEX_M3 XTAL=18432000UL FPCLK_I2C=18432000UL USE_MESSAGES  CPU_SECTORS_NUM=30</Define>
               <Undefine></Undefine>
               <IncludePath>.\src\CMSIS\Core\Inc;.\src\CMSIS\Device\Include;.\src\port_lpc17xx;.\src\lpc;.\src\comm;.\src\boot;.\src\supervisor;.\src\dataio;.\src\protocol;.\src\app\cfg</IncludePath>
             </VariousControls>
@@ -433,6 +433,11 @@
               <FileType>1</FileType>
               <FilePath>.\src\comm\crc16.c</FilePath>
             </File>
+            <File>
+              <FileName>crc32.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\src\comm\crc32.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -446,7 +451,24 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>periphery</GroupName>
+          <GroupName>boot</GroupName>
+          <Files>
+            <File>
+              <FileName>lpc_image_write.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\boot\lpc_image_write.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>mcu_core_lpc176x.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\boot\mcu_core_lpc176x.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>sectors_map_lpc17xx.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\boot\sectors_map_lpc17xx.cpp</FilePath>
+            </File>
+          </Files>
         </Group>
         <Group>
           <GroupName>app</GroupName>
@@ -465,11 +487,6 @@
               <FileName>hal_uarts.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>.\src\app\hal_uarts.cpp</FilePath>
-            </File>
-            <File>
-              <FileName>softtimers.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\src\app\softtimers.c</FilePath>
             </File>
             <File>
               <FileName>coninput.cpp</FileName>
@@ -535,6 +552,26 @@
               <FileName>data_buffers_io.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>.\src\app\data_buffers_io.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>p_msgapp_boot_handler.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\app\p_msgapp_boot_handler.cpp</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>app_boot</GroupName>
+          <Files>
+            <File>
+              <FileName>boot_app.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\app\boot_app\boot_app.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>boot_config.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\app\boot_app\boot_config.cpp</FilePath>
             </File>
           </Files>
         </Group>
