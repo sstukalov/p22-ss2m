@@ -80,21 +80,8 @@ inline void readData(DataService *service, HAL::SSP *ssp)
 #endif
 		dataBuffers[service->getIndex()]->write((uint8_t*)&o[0], sizeof(int32_t) * NUMC);
 
-/*TDataBuffer *b = dataBuffers[service->getIndex()];
-int32_t *p = (int32_t*)b->data;
-int i = (b->dataSize - 1) * 3;
-putd(b->dataSize); putc(' '); putd(i); putc(' ');
-putl(p[i+0]); putc(';'); putl(p[i+1]); putc(';');	putl(p[i+2]); putc(' ');
-putl(o[0]); putc(';'); putl(o[1]); putc(';');	putl(o[2]);
-putc('\n'); */
-
 		if(service->isBufferDone())			// буфер заполнен, переход к следующему
 		{
-// puts(">> done sim:"); putl(simData);
-// puts(" index:"); putl(service->getIndex());
-// puts(" size:");  putl(dataBuffers[service->getIndex()]->dataSize);
-// puts("\n");
-
 //			data_buffers::handleBufferUnlock(service->getIndex());
 			service->nextBuffer(HAL::timestamp);
 //			data_buffers::handleBufferLock(service->getIndex());
