@@ -134,7 +134,7 @@
 #define ADC2_PKT_MAX      2000
 
 #define ADC_FD_MIN				 10						// мин.  Fd АЦП
-#define ADC_FD_MAX        400						// макс. Fd АЦП
+#define ADC_FD_MAX       4000						// макс. Fd АЦП
 #define ADC_FD_DEFAULT		100						// Fd АЦП
 
 
