@@ -2,6 +2,7 @@
 //
 // Интерфейс между запросами ВУ и буферами данных. 
 
+#include "config/defines.h"
 #include "types.h"
 #include "data_buffers_io.h"
 #include "protocol.h"

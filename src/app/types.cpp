@@ -16,7 +16,8 @@ uint32_t 	R19,			// управление отладочной информацией
 //-----------------------------------------------------------------------------
 
 // Low level buffer
-static uint8_t dbuffer[DATA_BUFFER_SIZE*DATA_BUFFERS_N];
+__attribute__((aligned(4))) __attribute__((section(".noinit")))
+uint8_t dbuffer[DATA_BUFFER_SIZE*DATA_BUFFERS_N];
 
 TDataBuffer* dataBuffers[DATA_BUFFERS_N]; 			// ptr буферы данных
 

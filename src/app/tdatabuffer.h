@@ -5,9 +5,9 @@
 
 #include <stdint.h>
 
-#ifndef MAX_DATA_BUFFER_SIZE
-#define MAX_DATA_BUFFER_SIZE	200
-#endif
+//#ifndef MAX_DATA_BUFFER_SIZE
+//#define MAX_DATA_BUFFER_SIZE	200
+//#endif
 
 // Содержит служебную информацию и блок данных, которые будут помещены в
 // выходной пакет - для передачи или записи в УХД
@@ -23,7 +23,7 @@ class TDataBuffer
 						dataSize;					// число ОТСЧЕТОВ ДАННЫХ ИСПОЛЬЗУЕМОГО ТИПА в data[]
 	uint32_t	sync;							// значение таймера синхронизации для первого отсчета в буфере
 					
-	uint8_t		data[MAX_DATA_BUFFER_SIZE-8];
+	uint8_t		data[MAX_DATA_BUFFER_SIZE - kServiceSize];
 
 	inline uint16_t getServiceInfoSize(void)	{ return sizeof(packetNumber) + sizeof(dataSize) + sizeof(sync); }
 

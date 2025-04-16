@@ -80,8 +80,8 @@
 // размер буферов приема/передачи
 #define UART0_TX_BUFFER_SIZE		 128      // RS232
 #define UART0_RX_BUFFER_SIZE		  64
-#define UART1_TX_BUFFER_SIZE		1024      // RS485 основной
-#define UART1_RX_BUFFER_SIZE		 128
+#define UART1_TX_BUFFER_SIZE		2048      // RS485 основной
+#define UART1_RX_BUFFER_SIZE		 512
 #define UART2_TX_BUFFER_SIZE		 128
 #define UART2_RX_BUFFER_SIZE		 128
 
@@ -110,13 +110,12 @@
 //                               Буферизация данных
 //-----------------------------------------------------------------------------
 
-// Размер одного буфера данных - 300 отсчетов int32 + 8 байт заголовок.     
-// Данные записываются в буфер сразу по три отсчета - по числу каналов.
-#define DATA_N								150									              // число отсчетов Int32 в буфере
-#define DATA_BUFFER_SIZE	((DATA_N)*(sizeof(int32_t)) + 8)		  // размер буфера, байт
-#define DATA_BUFFERS_N				32									              // число буферов данных в системе
+// Размер одного буфера данных - 300 отсчетов int32 + 8 байт заголовок TDataBuffer
+#define DATA_N								(100 * NUMC)				              // число отсчетов Int32 в буфере
+#define DATA_BUFFER_SIZE	((DATA_N)*(sizeof(int32_t)) + 8)		  // размер TDataBuffer, байт
+#define DATA_BUFFERS_N				27									              // число буферов данных
 
-#define MAX_DATA_BUFFER_SIZE	DATA_BUFFER_SIZE                  // для TDataBuffer
+#define MAX_DATA_BUFFER_SIZE	DATA_BUFFER_SIZE                  // для TDataBuffer и dataio
 
 //-----------------------------------------------------------------------------
 //                               Ввод данных
