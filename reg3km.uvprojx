@@ -499,11 +499,6 @@
               <FilePath>.\src\app\tdevice_parameters.cpp</FilePath>
             </File>
             <File>
-              <FileName>tparameters.cpp</FileName>
-              <FileType>8</FileType>
-              <FilePath>.\src\app\tparameters.cpp</FilePath>
-            </File>
-            <File>
               <FileName>types.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>.\src\app\types.cpp</FilePath>

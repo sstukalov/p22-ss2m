@@ -67,10 +67,16 @@
 #include "tasks.h"
 #include "taskdef.h"
 
+TDevice_Parameters Parameters;
+
+/*namespace P_SlaveMsgHandlers
+{   
+extern boot_app::BootApp		bootApp;
+}; */
 
 
 //***************************************************************************
-//               Обработчики чтения/записи параметров модуля
+//                Обработчики чтения/записи параметров
 //***************************************************************************
 
 uint32_t R3=0, R23=0;
@@ -138,8 +144,6 @@ bool TDevice_Parameters::__read(uint16_t n, int32_t* v)
 #ifdef DEBUG_PARAMETERS_RD
 			puts("#read:"); putw(n); putc('\n');
 #endif			
-	n -= base();                 
-
 	switch(n)
 	{
 		default:

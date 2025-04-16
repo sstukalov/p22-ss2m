@@ -37,10 +37,13 @@ class TDataBuffer
 	
 	// запись _одного_отсчета_данных_ из байтового буффера
 	// szOfDataT - размер одного отсчета данных, байт
-	inline void writeData(uint8_t* b, const uint32_t RefT_Size)
+	inline void write(uint8_t* b, const uint32_t RefT_Size)
 	{
-		uint8_t index = dataSize * RefT_Size;
-		for(uint8_t i=0; i<RefT_Size; ) data[index++] = b[i++];
+		uint32_t index = dataSize * RefT_Size;
+		for(uint32_t i = 0; i < RefT_Size; )
+		{
+			data[index++] = b[i++];
+		}
 		dataSize++;
 	}   
 

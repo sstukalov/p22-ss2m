@@ -70,20 +70,31 @@ inline void readData(DataService *service, HAL::SSP *ssp)
 
 	if(active)
 	{
-#ifndef DEBUG_SIMULATE_DATA		
+#ifdef DEBUG_SIMULATE_DATA		
 		for(int i=0; i<NUMC; i++)
-			dataBuffers[service->getIndex()]->write(o[i]);
-#else
-		for(int i=0; i<NUMC; i++)
-			dataBuffers[service->getIndex()]->write(simData + 100*i);
+			o[i] = simData + 100 * i;
 
 		simData++;
 		if(simData >= SIM_DATA_MAX)
-			simData = SIM_DATA_MIN;
+			simData = SIM_DATA_MIN; 
 #endif
+		dataBuffers[service->getIndex()]->write((uint8_t*)&o[0], sizeof(int32_t) * NUMC);
+
+/*TDataBuffer *b = dataBuffers[service->getIndex()];
+int32_t *p = (int32_t*)b->data;
+int i = (b->dataSize - 1) * 3;
+putd(b->dataSize); putc(' '); putd(i); putc(' ');
+putl(p[i+0]); putc(';'); putl(p[i+1]); putc(';');	putl(p[i+2]); putc(' ');
+putl(o[0]); putc(';'); putl(o[1]); putc(';');	putl(o[2]);
+putc('\n'); */
 
 		if(service->isBufferDone())			// буфер заполнен, переход к следующему
 		{
+// puts(">> done sim:"); putl(simData);
+// puts(" index:"); putl(service->getIndex());
+// puts(" size:");  putl(dataBuffers[service->getIndex()]->dataSize);
+// puts("\n");
+
 //			data_buffers::handleBufferUnlock(service->getIndex());
 			service->nextBuffer(HAL::timestamp);
 //			data_buffers::handleBufferLock(service->getIndex());

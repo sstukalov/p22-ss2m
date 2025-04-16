@@ -111,7 +111,8 @@
 //-----------------------------------------------------------------------------
 
 // Размер одного буфера данных - 300 отсчетов int32 + 8 байт заголовок TDataBuffer
-#define DATA_N								(100 * NUMC)				              // число отсчетов Int32 в буфере
+#define SAMPLES_N							100				                        // число отсчетов (Int32 * NUMC) в буфере
+#define DATA_N								(SAMPLES_N * NUMC)	              // число отсчетов Int32 в буфере
 #define DATA_BUFFER_SIZE	((DATA_N)*(sizeof(int32_t)) + 8)		  // размер TDataBuffer, байт
 #define DATA_BUFFERS_N				27									              // число буферов данных
 

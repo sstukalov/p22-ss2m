@@ -9,17 +9,12 @@
 
 void putInitState(void)
 {
-//	puts("\ndevice id:");		putdwx(DEVICE_ID);
 	puts("\nreg3km");
 	puts(" v.");						putl(VERSION_N);  putc(' ');
 	puts(__DATE__); putc(' '); puts(__TIME__);
 	puts("  FCCLK:");				putl(FCCLK);
   puts(" FPCLK:");				putl(FPCLK);
   putc('\n');
-
-#ifdef DEBUG_SIMULATE_DATA
-  puts(" DEBUG_SIMULATE_DATA\n");
-#endif	
 }
 
 int main(void)

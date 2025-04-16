@@ -59,7 +59,6 @@ void TTaskInit::process(void)
 			putc('\n');
   		
 			initData();													// выполнять после загрузки setup
-			initParameters();             
 
 			protocol::init();
 			protocol::configure(setup.address, PROTOCOL_BROADCAST_ADDRESS, PROTOCOL_RX_TIMEOUT);

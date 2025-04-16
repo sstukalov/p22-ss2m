@@ -14,7 +14,7 @@
 class DataService
 {
 private:
-	static const uint32_t		MaxSamples = DATA_N;							// макс. количество отсчетов в выходном буфере
+	static const uint32_t		MaxSamples = SAMPLES_N;		// макс. количество отсчетов (Int32 * NUMC) в выходном буфере
 
 	TDataBuffer	**buffers;
 
