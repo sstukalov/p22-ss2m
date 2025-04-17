@@ -39,8 +39,6 @@ int16_t load(NvSetup* setup)
 // return		 kRcOk, kRcWriteError
 int16_t save(NvSetup* setup)
 {
-//	uint8_t buffer[256];
-
 	setup->crc16 = calcBlockCRC16i(reinterpret_cast<uint8_t*>(setup), sizeof(NvSetup)-sizeof(uint16_t), 0xFFFF);
 	memcpy(buffer, reinterpret_cast<uint8_t*>(setup), sizeof(NvSetup));
 
