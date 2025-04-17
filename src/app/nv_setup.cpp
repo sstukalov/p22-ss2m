@@ -13,8 +13,8 @@
 
 namespace nv_setup
 {
-const uint32_t kSetupAddress = 0x00078000;		// адрес хранения setup в FLASH
-const uint32_t kSetupSector  = 29;						// номер сектора FLASH
+const uint32_t kSetupAddress = 0x00030000;		// адрес хранения setup в FLASH
+const uint32_t kSetupSector  = 20;						// номер сектора FLASH
 
 __attribute__((aligned(16))) uint8_t buffer[256];
 
