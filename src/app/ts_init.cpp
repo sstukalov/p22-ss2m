@@ -55,11 +55,9 @@ void TTaskInit::process(void)
 			putc('\n');
 			printSetup();
   		
-			initData();													// выполнять после загрузки setup
-
+			initData();
 			protocol::init();
 			protocol::configure(setup.address, PROTOCOL_BROADCAST_ADDRESS, PROTOCOL_RX_TIMEOUT);
-			
 			state = 1;
 			timer = now;
 			break;                                                       
@@ -69,7 +67,6 @@ void TTaskInit::process(void)
 	    supervisor.activateTask(task_Monitor);
 			supervisor.activateTask(task_HiIO);
 	    supervisor.activateTask(task_DataIn);		
-
 #ifdef DEBUG_INIT     
 			puts("tsInit end\n");
 #endif
@@ -84,10 +81,14 @@ void loadSetup(void)
 	if(nv_setup::load(&setup) != nv_setup::kRcOk)
 	{
 		deviceState.setupError = 1;
+		R99 &= getBlockMaskRead(1);
 		puts("load setup error\n");
 	}
 	else
+	{
 		deviceState.setupError = 0;
+		R99 |= getBlockMaskRead(1);
+	}
 }
 
 //
