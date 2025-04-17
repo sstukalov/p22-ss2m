@@ -66,18 +66,4 @@ int16_t save(NvSetup* setup)
   return rc == IAP_STA_CMD_SUCCESS ? kRcOk : kRcWriteError;
 }
 
-
-//
-void print(NvSetup* setup)
-{
-	puts(" s/n: "); 				putw(setup->serialNumber);
-	puts("\n address: "); 	putw(setup->address);
-	puts("\n fd: "); 				putw(setup->fd);
-	puts("\n offset[0][1][2]: "); 
-	putl(setup->offset[0]); putc(' '); putl(setup->offset[1]); putc(' '); putl(setup->offset[2]);
-	puts("\n offset[3][4][5]: "); 
-	putl(setup->offset[3]); putc(' '); putl(setup->offset[4]); putc(' '); putl(setup->offset[5]); 
-	putc('\n');
-}
-
 };		// namespace

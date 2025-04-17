@@ -11,6 +11,8 @@
 #include "protocol.h"  
 #include "debug.h"  
 #include "config/defines.h"
+#include "coninput.h"
+
 	
 void initSetup(void);
 void loadSetup(void);
@@ -48,15 +50,10 @@ void TTaskInit::process(void)
 			initSetup();
 			loadSetup();
 
-			puts("  ADC_N: "); 		putd(ADC_N);  
+			puts("  ADC_N: "); 	putd(ADC_N);  
 			puts("  ADC_ID: ");	putd(ADC_ID); 
 			putc('\n');
-
-			puts("  s/n: "); putd(setup.serialNumber); 
-			puts("  address: "); putd(setup.address); 
-			puts("  ADC Fd: ");  putd(setup.fd); 
-			putc('\n');
-			putc('\n');
+			printSetup();
   		
 			initData();													// выполнять после загрузки setup
 
