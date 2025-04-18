@@ -110,13 +110,14 @@
 //                               Буферизация данных
 //-----------------------------------------------------------------------------
 
-// Размер одного буфера данных - 300 отсчетов int32 + 8 байт заголовок TDataBuffer
-#define SAMPLES_N							100				                        // число отсчетов (Int32 * NUMC) в буфере
-#define DATA_N								(SAMPLES_N * NUMC)	              // число отсчетов Int32 в буфере
-#define DATA_BUFFER_SIZE	((DATA_N)*(sizeof(int32_t)) + 8)		  // размер TDataBuffer, байт
-#define DATA_BUFFERS_N				27									              // число буферов данных
+// Размер одного буфера данных - (SAMPLES_N * 3) x int32 + 8 байт заголовок TDataBuffer
+#define SAMPLES_N					50				                          // число отсчетов (Int32 * NUMC) в буфере
+#define DATA_N						(SAMPLES_N * NUMC)	                // число отсчетов Int32 в буфере
+#define DATA_BUFFER_SIZE	((DATA_N)*(sizeof(int32_t)) + 8)		// размер TDataBuffer, байт
+// 32768 - размер региона IRAM2
+#define DATA_BUFFERS_N    (32768 / DATA_BUFFER_SIZE)          // число буферов данных
 
-#define MAX_DATA_BUFFER_SIZE	DATA_BUFFER_SIZE                  // для TDataBuffer и dataio
+#define MAX_DATA_BUFFER_SIZE	DATA_BUFFER_SIZE                // для TDataBuffer и dataio
 
 //-----------------------------------------------------------------------------
 //                               Ввод данных
@@ -152,7 +153,7 @@
 //#define UART2_AS_RS485                // RS485-2
 
 #if defined(UART2_AS_EXT_SYNC) && defined(UART2_AS_RS485)
-  #error "UART2_AS_EXT_SYNC and UART2_AS_RS485 together defined!"
+  #error "UART2_AS_EXT_SYNC and UART2_AS_RS485 both defined!"
 #endif
 
 #define EXT_SYNC_ACTIVE_LEVEL   1       // активный уровень сигнала синхронизации

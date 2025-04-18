@@ -152,6 +152,9 @@ bool TDevice_Parameters::__read(uint16_t n, int32_t* v)
 
 		case 80:  *v = ADC_N;			break;
 		case 81:  *v = ADC_ID;		break;
+		case 82:  *v = SAMPLES_N;	break;
+		case 83:  *v = DATA_BUFFER_SIZE;	break;
+		case 84:  *v = DATA_BUFFERS_N;		break;
 
 		case 99:  *v = R99;				break;
 	}
