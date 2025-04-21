@@ -7,9 +7,12 @@
 
 #include <stdint.h>
 
+#include <dataio_config.h>
+
 namespace dataio
 {
-const uint16_t 	MaxLayer2DataSize	= 244;				// макс. размер данных пакета уровня 2
+//const uint16_t 	MaxLayer2DataSize	= 244;				// макс. размер данных пакета уровня 2
+const uint16_t 	MaxLayer2DataSize	= MAX_DATA_BUFFER_SIZE;		// макс. размер данных пакета уровня 2
 const uint16_t 	MaxParametersBlockSize	= 192;	// макс. размер блока параметров В БАЙТАХ
 
 //***************************************************************************

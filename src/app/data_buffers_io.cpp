@@ -2,9 +2,12 @@
 //
 // Интерфейс между запросами ВУ и буферами данных. 
 
+#include "config/defines.h"
 #include "types.h"
 #include "data_buffers_io.h"
 #include "protocol.h"
+#include "hal.h"
+#include "debug.h"
 
 namespace data_buffers_io
 {    
@@ -76,7 +79,11 @@ rc_t handleMsgRequestData(dataio::TMsgAppTypeHeader* msg)
 	m.id							= dataio::MsgAppType;
   m.sequenceNumber	= msg->sequenceNumber;
   m.type            = kDataMessageId;
-  m.dataSize				= p->getServiceInfoSize() + p->dataSize * sizeof(int32_t);
+  m.dataSize				= p->getServiceInfoSize() + p->dataSize * sizeof(int32_t) * NUMC;
+
+#ifdef DEBUG_DATA_HIIO
+	puts(" tx data pn:"); putd(p->packetNumber); putc('\n');
+#endif
 
 	if(protocol::addMessage(reinterpret_cast<uint8_t*>(&m), reinterpret_cast<uint8_t*>(p)) == dataio::rcOk)
 		return rcOk;
@@ -93,6 +100,12 @@ void handleMsgDataAcknowledge(dataio::TMsgAppDataAcknowledge* msg)
 
 	if(p != nullptr)
 		p->packetNumber = kPnBufferFree;
+
+#ifdef DEBUG_DATA_HIIO
+	putlog(" ack pn:"); 
+	putd(msg->packetNumber);
+	puts(p == nullptr ? " error\n" : "\n");
+#endif
 
 /*	if(msg->header.sequenceNumber != 0xFF)
 	{

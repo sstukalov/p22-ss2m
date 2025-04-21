@@ -347,6 +347,9 @@ void handleMsgAppType(dataio::TMsgAppTypeHeader* msg, uint16_t destAddress, uint
 		
 #ifdef Handle_DataBuffersIo
 		case MsgApp_RequestData:
+#ifdef DEBUG_DATA_HIIO
+			putlog(" rq: ");
+#endif
 			if(data_buffers_io::getDataReadyInfo() == data_buffers_io::rcIsFullBuffer)
 				data_buffers_io::handleMsgRequestData(msg);
 			else																	// при отсутствии данных послать MsgApp_DataAbsence
@@ -357,6 +360,9 @@ void handleMsgAppType(dataio::TMsgAppTypeHeader* msg, uint16_t destAddress, uint
 			  m.type					= MsgApp_DataAbsence;
 			  m.dataSize			= 0;   
 			  
+#ifdef DEBUG_DATA_HIIO
+				puts(" tx absense\n");
+#endif
 				protocol::addMessage(reinterpret_cast<uint8_t*>(&m), 0);
 //				Protocol::sendPacket(srcAddress);
 			}

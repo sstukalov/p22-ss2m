@@ -9,6 +9,6 @@
 //#define Handle_NV_Data
 //#define Handle_MsgWakeup
 #define Handle_DataBuffersIo
-//#define Handle_BootService      // прием и запись прошивки
+#define Handle_BootService      // прием и запись прошивки
 
 //#define USE_TSERVICE_FLAGS		// использовать структуру serviceFlags

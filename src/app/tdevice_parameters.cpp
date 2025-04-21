@@ -1,61 +1,8 @@
 // tdevice_parameters.cpp
 //
-//
-//*****************************************************************************
-// Параметры устройства    
-// Базовый адрес 0.  По умолчанию для всех битовых флагов активный уровень 1
-//
-//   N    R/W		Описание
-//-----------------------------------------------------------------------------
-//	 0		R			Идентификатор устройства
-//
-//	 1		R			Номер версии
-//
-//	 3		R			Сетевой адрес
-//
-//-----------------------------------------------------------------------------
-//  Методика использования АЦП
-//
-//  Выполнение калибровки смещения:
-//    1. Установить тактовую частоту
-//    2. Установить режим powerdown не менее чем на 2^12 периодов Ft
-//    3. Снять режим powerdown
-//
-//  Пуск измерения:
-//    1. Установить тактовую частоту
-//    2. Выполнить синхронизацию 
-//    3. Дождаться сброса в 0 бита R23:0
-//-----------------------------------------------------------------------------
-//
-//  17    w     	Управление выполнением специальных операций
-//
-//  19    r/w     Управление отладочной информацией
-//
-//  21    r      	Таймер синхронизации [мс]
-//  
-//  22    r/w    	Тактовая частота АЦП [Гц]. После выполнения записи содержит
-//               	реально установленную частоту.
-//
-//  23    r/w		Управление АЦП         
-//               ЗАПИСЬ:
-//									1 - пуск измерения <синхронизация -> измерение>
-//                 	2 - останов измерения
-//               ЧТЕНИЕ:
-//									0 - idle
-//                 	1 - выполняется синхронизация
-//                 	2 - выполняется измерение
-//
-//  При выходе из режима powerdown, а также при синхронизации, таймер
-//  синхронизации данных (HAL::timestamp) обнуляется.
-//
-//-----------------------------------------------------------------------------
-//
-//  30    r      Состояние операции с сохраняемыми в EEPROM блоками настроек
-//                 b0: =1 - ошибка загрузки блока Setup1
-//                 b1: =1 - ошибка загрузки блока Setup2
-//                 b2: =1 - ошибка загрузки блока Setup3
-//
-//*****************************************************************************
+// Чтение/запись параметров - значения с доступом по номеру паарметра (регистра)
+// 1. Чтение/запись различных данных и параметров
+// 2. Управление выполнением к-л действий
 
 #include <putx.h>
 
@@ -66,21 +13,13 @@
 #include "types.h"
 #include "tasks.h"
 #include "taskdef.h"
+#include "nv_setup.h"  
 
-
-
-//***************************************************************************
-//               Обработчики чтения/записи параметров модуля
-//***************************************************************************
-
-uint32_t R3=0, R23=0;
+TDevice_Parameters Parameters;
 
 //
 bool TDevice_Parameters::__write(uint16_t n, int32_t v)
 {        
-  //int32_t __v = v;
-  //int32_t i; 
-  
 #ifdef DEBUG_PARAMETERS_WR
 	puts("#write n:"); putw(n); puts(" v:"); putdw(v); putc('\n');
 #endif			
@@ -88,24 +27,33 @@ bool TDevice_Parameters::__write(uint16_t n, int32_t v)
 	switch(n)
 	{
 		default: return false;
-		case 2:
-			setup.serialNumber = v;
+
+		case 2:	
+      if(R14 == (R14_MASK_WR_REG | 2))
+      {
+        setup.serialNumber = v;
+        R14 = 0;
+      }
       break;
 			
 		case 3:
 			setup.address = v;
       break;
 
-		case 11: 
-			break;
+    case 14: R14 = v; break;
 
-		case 19: 
-			R19 = v;
-			break;
+    case 15:
+      if(R14 == 0xB2)
+      {
+        R14 = 0;
+        if((uint32_t)v == 0x84000000)			// reset
+          HAL::reset();
+      }
+      else return false;
+      break;
 
-		case 20: 
-			R20 = v;
-			break;
+		case 19: R19 = v;	break;
+		case 20: R20 = v;	break;
 
 		case 21:
 			HAL::timestamp = v;
@@ -119,12 +67,39 @@ bool TDevice_Parameters::__write(uint16_t n, int32_t v)
 			puts("set ADC Fd:"); putdw(setup.fd); puts(" Hz\n");
       break;
 
+		// Состояние измерения
 		case 23:    
 			if(v == kCmdMeasStart)
 				((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStart);
 			else if(v == kCmdMeasStop)
 				((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpMeasStop);
       break;
+
+		case 60: case 61: case 62: case 63: case 64: case 65:
+			setup.offset[n - 60] = v;
+			break;
+
+		// Чтение/запись параметров в NV памяти
+		// Поддерживается только блок #1
+    case 99:
+      if(v == 0x101)       
+			{
+        if(nv_setup::load(&setup) == nv_setup::kRcOk)
+					R99 &= getBlockMaskRead(1);
+				else 
+					R99 |= getBlockMaskRead(1);
+			}
+      else if(v == 0x201)  
+			{
+        if(nv_setup::save(&setup) == nv_setup::kRcOk)
+					R99 &= getBlockMaskWrite(1);
+				else 
+					R99 |= getBlockMaskWrite(1);
+			}
+      else
+        return false;
+      break;
+
   }
 #ifdef DEBUG_PARAMETERS_WR
 	puts("#write Ok\n");
@@ -138,8 +113,6 @@ bool TDevice_Parameters::__read(uint16_t n, int32_t* v)
 #ifdef DEBUG_PARAMETERS_RD
 			puts("#read:"); putw(n); putc('\n');
 #endif			
-	n -= base();                 
-
 	switch(n)
 	{
 		default:
@@ -152,14 +125,14 @@ bool TDevice_Parameters::__read(uint16_t n, int32_t* v)
 		case 1:		*v = VERSION_N;		break;
 
 		case 2:		*v = setup.serialNumber;		break;
-		case 3:		*v = setup.address;				break;
+		case 3:		*v = setup.address;					break;
+		case 4:		*v = UART1_BAUD;						break;
 
 		case 19:  *v = R19;										break;
 		case 20:  *v = R20;										break;
 		case 21:  *v = HAL::timestamp;				break;
-		case 22:  *v = setup.fd;						break;
+		case 22:  *v = setup.fd;							break;
 
-		// управление измерением
 		case 23:
 			*v = ((TTaskDataIn*)getTask(task_DataIn))->tsDataInExecute(TTaskDataIn::kOpReadState);
 			break;
@@ -172,6 +145,18 @@ bool TDevice_Parameters::__read(uint16_t n, int32_t* v)
 			for(int i=0; i<ADC_N; i++)
 				*v += dataService[ADC_N].getLostPackets();
 			break;
+
+		case 60: case 61: case 62: case 63: case 64: case 65: case 66: 
+			*v = setup.offset[n - 60];
+			break;
+
+		case 80:  *v = ADC_N;			break;
+		case 81:  *v = ADC_ID;		break;
+		case 82:  *v = SAMPLES_N;	break;
+		case 83:  *v = DATA_BUFFER_SIZE;	break;
+		case 84:  *v = DATA_BUFFERS_N;		break;
+
+		case 99:  *v = R99;				break;
 	}
 	return true;
 }

@@ -49,6 +49,9 @@ void processInputData(TBuffer* buffer, uint16_t n);
 //					  rcInvalidId	  	неизвестный тип сообщения	
 dataio::rc_t sendPacket(uint8_t* msg, uint8_t* data, uint16_t destAddress);
 
+// Имитация для совместимости
+dataio::rc_t sendPacket(uint16_t destAddress);
+
 // Имитация addMessage из полной реализации для совместимости. Фактически выполняет sendPacket().
 dataio::rc_t addMessage(uint8_t* msgPtr, uint8_t* data);
 };

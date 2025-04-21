@@ -56,10 +56,18 @@
 //-----------------------------------------------------------------------------
 
 // SSP clock, Hz
-#define ADC_SSP_CLK			  384000	        // ADS1271/AD7767
+
+// При FCCLK=18.432 MHz и FPCLK_SSP=FCCLK/4 получаем ряд SSP_CLK:
+//   384000 460800 576000 768000 1152000
+// Проверено 1152000 с подключением к контроллеру через разъем и по кабелю.
+// Время ввода данных с АЦП (12 bit * 6):
+//   1152000  -  70 мкс
+//    460800  - 170 мкс
+#define ADC_SSP_CLK			  460800	        // ADS1271/AD7767
 
 #define ADC_SSP_CLCK_DIV  (FPCLK_SSP/ADC_SSP_CLK)
-#define SSP_CONFIG	(11 | SSP_FF_SPI | SSP_CPOL0 | SSP_CPHA0)			// для ввода данных с АЦП по прерываниям - длина слова 12 бит
+// Для ввода данных с АЦП по прерываниям - длина слова 12 бит
+#define SSP_CONFIG	      (11 | SSP_FF_SPI | SSP_CPOL0 | SSP_CPHA0) 
 
 
 //-----------------------------------------------------------------------------
@@ -70,10 +78,10 @@
 #define UART2_BAUD		  	115200
 
 // размер буферов приема/передачи
-#define UART0_TX_BUFFER_SIZE		 128      // RS232
+#define UART0_TX_BUFFER_SIZE		 512      // RS232
 #define UART0_RX_BUFFER_SIZE		  64
-#define UART1_TX_BUFFER_SIZE		1024      // RS485 основной
-#define UART1_RX_BUFFER_SIZE		 128
+#define UART1_TX_BUFFER_SIZE		2048      // RS485 основной
+#define UART1_RX_BUFFER_SIZE		 512
 #define UART2_TX_BUFFER_SIZE		 128
 #define UART2_RX_BUFFER_SIZE		 128
 
@@ -102,13 +110,14 @@
 //                               Буферизация данных
 //-----------------------------------------------------------------------------
 
-// Размер одного буфера данных - 300 отсчетов int32 + 8 байт заголовок.     
-// Данные записываются в буфер сразу по три отсчета - по числу каналов.
-#define DATA_N								150									              // число отсчетов Int32 в буфере
-#define DATA_BUFFER_SIZE	((DATA_N)*(sizeof(int32_t)) + 8)		  // размер буфера, байт
-#define DATA_BUFFERS_N				32									              // число буферов данных в системе
+// Размер одного буфера данных - (SAMPLES_N * 3) x int32 + 8 байт заголовок TDataBuffer
+#define SAMPLES_N					50				                          // число отсчетов (Int32 * NUMC) в буфере
+#define DATA_N						(SAMPLES_N * NUMC)	                // число отсчетов Int32 в буфере
+#define DATA_BUFFER_SIZE	((DATA_N)*(sizeof(int32_t)) + 8)		// размер TDataBuffer, байт
+// 32768 - размер региона IRAM2
+#define DATA_BUFFERS_N    (32768 / DATA_BUFFER_SIZE)          // число буферов данных
 
-#define MAX_DATA_BUFFER_SIZE	DATA_BUFFER_SIZE                  // для TDataBuffer
+#define MAX_DATA_BUFFER_SIZE	DATA_BUFFER_SIZE                // для TDataBuffer и dataio
 
 //-----------------------------------------------------------------------------
 //                               Ввод данных
@@ -127,7 +136,7 @@
 #define ADC2_PKT_MAX      2000
 
 #define ADC_FD_MIN				 10						// мин.  Fd АЦП
-#define ADC_FD_MAX        400						// макс. Fd АЦП
+#define ADC_FD_MAX       4000						// макс. Fd АЦП
 #define ADC_FD_DEFAULT		100						// Fd АЦП
 
 
@@ -144,7 +153,7 @@
 //#define UART2_AS_RS485                // RS485-2
 
 #if defined(UART2_AS_EXT_SYNC) && defined(UART2_AS_RS485)
-  #error "UART2_AS_EXT_SYNC and UART2_AS_RS485 together defined!"
+  #error "UART2_AS_EXT_SYNC and UART2_AS_RS485 both defined!"
 #endif
 
 #define EXT_SYNC_ACTIVE_LEVEL   1       // активный уровень сигнала синхронизации
@@ -152,5 +161,15 @@
 // Допустимые пределы длительности импульса синхронизации, мс
 #define EXT_SYNC_MIN_T          4       
 #define EXT_SYNC_MAX_T          12       
+
+
+//-----------------------------------------------------------------------------
+//                        Управление устройством
+//-----------------------------------------------------------------------------
+
+// Маска для кода разрешения операции "Запись в регистр".
+// Используется для записи в регистры, default недоступные для записи.
+// В R14 записывается значение (R14_MASK_WR_REG | RegNumber), где RegNumber - номер регистра.
+#define R14_MASK_WR_REG             0x1017'0000
 
 #endif

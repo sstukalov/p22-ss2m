@@ -5,9 +5,9 @@
 
 #include <stdint.h>
 
-#ifndef MAX_DATA_BUFFER_SIZE
-#define MAX_DATA_BUFFER_SIZE	200
-#endif
+//#ifndef MAX_DATA_BUFFER_SIZE
+//#define MAX_DATA_BUFFER_SIZE	200
+//#endif
 
 // —одержит служебную информацию и блок данных, которые будут помещены в
 // выходной пакет - дл€ передачи или записи в ”’ƒ
@@ -23,7 +23,7 @@ class TDataBuffer
 						dataSize;					// число ќ“—„≈“ќ¬ ƒјЌЌџ’ »—ѕќЋ№«”≈ћќ√ќ “»ѕј в data[]
 	uint32_t	sync;							// значение таймера синхронизации дл€ первого отсчета в буфере
 					
-	uint8_t		data[MAX_DATA_BUFFER_SIZE-8];
+	uint8_t		data[MAX_DATA_BUFFER_SIZE - kServiceSize];
 
 	inline uint16_t getServiceInfoSize(void)	{ return sizeof(packetNumber) + sizeof(dataSize) + sizeof(sync); }
 
@@ -37,10 +37,13 @@ class TDataBuffer
 	
 	// запись _одного_отсчета_данных_ из байтового буффера
 	// szOfDataT - размер одного отсчета данных, байт
-	inline void writeData(uint8_t* b, const uint32_t RefT_Size)
+	inline void write(uint8_t* b, const uint32_t RefT_Size)
 	{
-		uint8_t index = dataSize * RefT_Size;
-		for(uint8_t i=0; i<RefT_Size; ) data[index++] = b[i++];
+		uint32_t index = dataSize * RefT_Size;
+		for(uint32_t i = 0; i < RefT_Size; )
+		{
+			data[index++] = b[i++];
+		}
 		dataSize++;
 	}   
 

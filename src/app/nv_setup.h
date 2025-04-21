@@ -34,9 +34,6 @@ int16_t load(NvSetup* setup);
 
 // return		 kRcOk, kRcWriteError
 int16_t save(NvSetup* setup);
-
-//
-void print(NvSetup* setup);
 };
 
 #endif	// NV_SETUP_H

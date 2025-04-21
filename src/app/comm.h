@@ -14,7 +14,8 @@ const uint16_t kCmdMeasStart      = 1;        // пуск измерения
 const uint16_t kCmdMeasStop       = 2;        // останов измерения
 
 // ID типа данных для передачи в сообщении с блоком данных
-const uint16_t kDataMessageId = dataio::MsgApp_DataInt32xBase + 3;
+//const uint16_t kDataMessageId = dataio::MsgApp_DataInt32xBase + 3;
+const uint16_t kDataMessageId = dataio::MsgApp_DataInt32x3;
 
 #endif
 

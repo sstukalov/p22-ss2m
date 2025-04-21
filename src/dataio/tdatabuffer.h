@@ -5,10 +5,6 @@
 
 #include <stdint.h>
 
-#if !defined MAX_DATA_BUFFER_SIZE
-#define MAX_DATA_BUFFER_SIZE	200
-#endif
-
 // Содержит служебную информацию и блок данных, которые будут помещены в
 // выходной пакет - для передачи или записи в УХД
 class TDataBuffer

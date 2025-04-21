@@ -13,8 +13,8 @@
 
 namespace nv_setup
 {
-const uint32_t kSetupAddress = 0x00078000;		// адрес хранения setup в FLASH
-const uint32_t kSetupSector  = 29;						// номер сектора FLASH
+const uint32_t kSetupAddress = 0x00030000;		// адрес хранения setup в FLASH
+const uint32_t kSetupSector  = 20;						// номер сектора FLASH
 
 __attribute__((aligned(16))) uint8_t buffer[256];
 
@@ -39,8 +39,6 @@ int16_t load(NvSetup* setup)
 // return		 kRcOk, kRcWriteError
 int16_t save(NvSetup* setup)
 {
-//	uint8_t buffer[256];
-
 	setup->crc16 = calcBlockCRC16i(reinterpret_cast<uint8_t*>(setup), sizeof(NvSetup)-sizeof(uint16_t), 0xFFFF);
 	memcpy(buffer, reinterpret_cast<uint8_t*>(setup), sizeof(NvSetup));
 
@@ -64,20 +62,6 @@ int16_t save(NvSetup* setup)
   enable(); 
 
   return rc == IAP_STA_CMD_SUCCESS ? kRcOk : kRcWriteError;
-}
-
-
-//
-void print(NvSetup* setup)
-{
-	puts(" s/n: "); 				putw(setup->serialNumber);
-	puts("\n address: "); 	putw(setup->address);
-	puts("\n fd: "); 				putw(setup->fd);
-	puts("\n offset[0][1][2]: "); 
-	putl(setup->offset[0]); putc(' '); putl(setup->offset[1]); putc(' '); putl(setup->offset[2]);
-	puts("\n offset[3][4][5]: "); 
-	putl(setup->offset[3]); putc(' '); putl(setup->offset[4]); putc(' '); putl(setup->offset[5]); 
-	putc('\n');
 }
 
 };		// namespace

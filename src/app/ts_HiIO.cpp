@@ -112,12 +112,12 @@ void TTaskHiIO::process(void)
             {
                 timer = now;
                 int32_t *p = (int32_t*)dataBuffers[data.buffer]->data;
-                for(int i=0; i < 3  &&  data.index < dataBuffers[data.buffer]->dataSize; i++, data.index+=3)
+                for(int i=0; i < 3  &&  data.index < dataBuffers[data.buffer]->dataSize * 3; i++, data.index += 3)
                 {
-//                    putd(data.buffer); putc(';');
-//                    putd(dataBuffers[data.buffer]->packetNumber); putc(';');
-//                    putd(data.index);  putc(';');
-                    putl(p[data.index + 0]);     putc(';');
+    //                    putd(data.buffer); putc(';');
+    //                    putd(dataBuffers[data.buffer]->packetNumber); putc(';');
+    //                    putd(data.index);  putc(';');
+                    putl(p[data.index + 0]); putc(';');
                     putl(p[data.index + 1]); putc(';');
                     putl(p[data.index + 2]); putc('\n');
                 }

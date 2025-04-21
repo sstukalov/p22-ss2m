@@ -165,13 +165,13 @@
             <AdsANot>0</AdsANot>
             <AdsLLst>1</AdsLLst>
             <AdsLmap>1</AdsLmap>
-            <AdsLcgr>1</AdsLcgr>
+            <AdsLcgr>0</AdsLcgr>
             <AdsLsym>1</AdsLsym>
             <AdsLszi>1</AdsLszi>
             <AdsLtoi>1</AdsLtoi>
             <AdsLsun>1</AdsLsun>
             <AdsLven>1</AdsLven>
-            <AdsLsxf>1</AdsLsxf>
+            <AdsLsxf>0</AdsLsxf>
             <RvctClst>0</RvctClst>
             <GenPPlst>0</GenPPlst>
             <AdsCpuType>"Cortex-M3"</AdsCpuType>
@@ -201,7 +201,7 @@
             <NoZi2>0</NoZi2>
             <NoZi3>0</NoZi3>
             <NoZi4>0</NoZi4>
-            <NoZi5>0</NoZi5>
+            <NoZi5>1</NoZi5>
             <Ro1Chk>0</Ro1Chk>
             <Ro2Chk>0</Ro2Chk>
             <Ro3Chk>0</Ro3Chk>
@@ -276,7 +276,7 @@
               <OCR_RVCT4>
                 <Type>1</Type>
                 <StartAddress>0x0</StartAddress>
-                <Size>0x80000</Size>
+                <Size>0x30000</Size>
               </OCR_RVCT4>
               <OCR_RVCT5>
                 <Type>1</Type>
@@ -301,7 +301,7 @@
               <OCR_RVCT9>
                 <Type>0</Type>
                 <StartAddress>0x10000000</StartAddress>
-                <Size>0x8000</Size>
+                <Size>0x7fe0</Size>
               </OCR_RVCT9>
               <OCR_RVCT10>
                 <Type>0</Type>
@@ -313,7 +313,7 @@
           </ArmAdsMisc>
           <Cads>
             <interw>1</interw>
-            <Optim>1</Optim>
+            <Optim>2</Optim>
             <oTime>0</oTime>
             <SplitLS>0</SplitLS>
             <OneElfS>1</OneElfS>
@@ -332,14 +332,14 @@
             <v6LangP>8</v6LangP>
             <vShortEn>1</vShortEn>
             <vShortWch>1</vShortWch>
-            <v6Lto>0</v6Lto>
+            <v6Lto>1</v6Lto>
             <v6WtE>0</v6WtE>
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>CORTEX_M3 XTAL=18432000UL FPCLK_I2C=18432000UL USE_MESSAGES SOFT_TIMERS_NUM=2</Define>
+              <Define>CORTEX_M3 XTAL=18432000UL FPCLK_I2C=18432000UL USE_MESSAGES  CPU_SECTORS_NUM=30</Define>
               <Undefine></Undefine>
-              <IncludePath>.\src\CMSIS\Core\Inc;.\src\CMSIS\Device\Include;.\src\port_lpc17xx;.\src\lpc;.\src\comm;.\src\boot;.\src\supervisor;.\src\dataio;.\src\protocol;.\src\app\cfg</IncludePath>
+              <IncludePath>.\src\CMSIS\Core\Inc;.\src\CMSIS\Device\Include;.\src\port_lpc17xx;.\src\lpc;.\src\comm;.\src\boot;.\src\supervisor;.\src\dataio;.\src\protocol;.\src\app\config</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -361,7 +361,7 @@
             </VariousControls>
           </Aads>
           <LDads>
-            <umfTarg>0</umfTarg>
+            <umfTarg>1</umfTarg>
             <Ropi>0</Ropi>
             <Rwpi>0</Rwpi>
             <noStLib>0</noStLib>
@@ -433,6 +433,11 @@
               <FileType>1</FileType>
               <FilePath>.\src\comm\crc16.c</FilePath>
             </File>
+            <File>
+              <FileName>crc32.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\src\comm\crc32.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -446,7 +451,24 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>periphery</GroupName>
+          <GroupName>boot</GroupName>
+          <Files>
+            <File>
+              <FileName>lpc_image_write.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\boot\lpc_image_write.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>mcu_core_lpc176x.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\boot\mcu_core_lpc176x.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>sectors_map_lpc17xx.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\boot\sectors_map_lpc17xx.cpp</FilePath>
+            </File>
+          </Files>
         </Group>
         <Group>
           <GroupName>app</GroupName>
@@ -467,11 +489,6 @@
               <FilePath>.\src\app\hal_uarts.cpp</FilePath>
             </File>
             <File>
-              <FileName>softtimers.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\src\app\softtimers.c</FilePath>
-            </File>
-            <File>
               <FileName>coninput.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>.\src\app\coninput.cpp</FilePath>
@@ -480,11 +497,6 @@
               <FileName>tdevice_parameters.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>.\src\app\tdevice_parameters.cpp</FilePath>
-            </File>
-            <File>
-              <FileName>tparameters.cpp</FileName>
-              <FileType>8</FileType>
-              <FilePath>.\src\app\tparameters.cpp</FilePath>
             </File>
             <File>
               <FileName>types.cpp</FileName>
@@ -535,6 +547,26 @@
               <FileName>data_buffers_io.cpp</FileName>
               <FileType>8</FileType>
               <FilePath>.\src\app\data_buffers_io.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>p_msgapp_boot_handler.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\app\p_msgapp_boot_handler.cpp</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>app_boot</GroupName>
+          <Files>
+            <File>
+              <FileName>boot_app.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\app\boot_app\boot_app.cpp</FilePath>
+            </File>
+            <File>
+              <FileName>boot_config.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\src\app\boot_app\boot_config.cpp</FilePath>
             </File>
           </Files>
         </Group>

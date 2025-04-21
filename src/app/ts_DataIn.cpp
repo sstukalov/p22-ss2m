@@ -70,17 +70,15 @@ inline void readData(DataService *service, HAL::SSP *ssp)
 
 	if(active)
 	{
-#ifndef DEBUG_SIMULATE_DATA		
+#ifdef DEBUG_SIMULATE_DATA		
 		for(int i=0; i<NUMC; i++)
-			dataBuffers[service->getIndex()]->write(o[i]);
-#else
-		for(int i=0; i<NUMC; i++)
-			dataBuffers[service->getIndex()]->write(simData + 100*i);
+			o[i] = simData + 100 * i;
 
 		simData++;
 		if(simData >= SIM_DATA_MAX)
-			simData = SIM_DATA_MIN;
+			simData = SIM_DATA_MIN; 
 #endif
+		dataBuffers[service->getIndex()]->write((uint8_t*)&o[0], sizeof(int32_t) * NUMC);
 
 		if(service->isBufferDone())			// буфер заполнен, переход к следующему
 		{
