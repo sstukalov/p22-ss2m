@@ -7,6 +7,8 @@
 * **Плата:** ss2m-ctrl
 * **Среда разработки:** Keil v5.36, ARMCLANG v6
 
+Create branch develop_ss.
+
 
 ----
 ## Описание проекта
